@@ -2,6 +2,8 @@
 import { $, toast } from '../../ui/dom.js';
 import { iniciarTema } from '../../ui/tema.js';
 import { leer, catalogo, escuchar, reiniciar } from '../../ui/estado.js';
+import { NUBE } from '../../ui/modo.js';
+import { salir } from '../../ui/nube.js';
 import { pintarPedidos, eventosPedidos } from './pedidos.js';
 import { pintarProductos, eventosProductos } from './productos.js';
 import { pintarPantallas, eventosPantallas } from './pantallas.js';
@@ -43,7 +45,11 @@ document.querySelector('.menu').addEventListener('click', ev => {
   const b = ev.target.closest('[data-sec]');
   if (b) ir(b.dataset.sec);
 });
-$('#reiniciar').addEventListener('click', () => { reiniciar(); localStorage.removeItem('wallace-carrito'); $('#pantallas').innerHTML = ''; repintar(); toast('Demo reiniciada'); });
+if (NUBE) $('#reiniciar').textContent = 'Salir';
+$('#reiniciar').addEventListener('click', async () => {
+  if (NUBE) { if (!await salir().catch(() => false)) toast('Todavía hay cambios sin subir. Esperá a tener conexión.'); return; }
+  reiniciar(); localStorage.removeItem('wallace-carrito'); $('#pantallas').innerHTML = ''; repintar(); toast('Demo reiniciada');
+});
 
 eventosPedidos(repintar);
 eventosProductos(() => catalogo(), repintar);
@@ -58,7 +64,7 @@ eventosVentas(() => catalogo());
 
 let previos = leer().pedidos.length;
 escuchar(e => {
-  if (e.pedidos.length > previos) toast(`🔔 Entró el pedido #${e.pedidos[0].numero} por WhatsApp`);
+  if (e.pedidos.length > previos) toast(`🔔 Entró el pedido #${e.pedidos[0].numero} de ${e.pedidos[0].nombre}`);
   previos = e.pedidos.length;
   repintar();
 });

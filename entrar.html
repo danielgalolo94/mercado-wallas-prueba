@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mercado Wallas · Ingreso</title>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/panel.css">
+<link rel="stylesheet" href="css/entrar.css">
+</head>
+<body class="entrar">
+<main>
+  <img src="img/logo-wallas.png" alt="Mercado Wallas" width="96" height="96">
+  <h1>Ingreso del local</h1>
+  <form id="ingreso">
+    <input type="text" name="usuario" value="Mercado Wallas" autocomplete="username" hidden>
+    <label for="clave">Clave</label>
+    <input id="clave" type="password" autocomplete="current-password" required autofocus>
+    <p id="error" class="error" role="alert"></p>
+    <button class="btn btn-primario">Entrar</button>
+  </form>
+  <a href="tienda.html">Ir a la tienda</a>
+</main>
+<script type="module" src="pages/entrar/entrar.js"></script>
+</body>
+</html>

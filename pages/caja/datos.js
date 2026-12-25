@@ -26,7 +26,7 @@ export function actualizar(nro, fn, extra) {
 
 export const dia = () => new Date().toLocaleDateString('sv');
 export const hora = () => new Date().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
-export const cantidad = (p, cant) => (p.porKg ? cant.toLocaleString('es-AR', { minimumFractionDigits: 3 }) + ' kg' : String(cant));
+export const cantidad = (p, cant) => (p.porKg ? cant.toLocaleString('es-AR', { minimumFractionDigits: 3 }) + ' kg' : String(Number(cant)));
 export const beneficio = pct => (pct === 100 ? 'gratis' : `con ${pct} % de descuento`);
 /** "Lavandina", "2 × Lavandina" o "1,500 kg de Queso cremoso". */
 export const conCantidad = (p, cant, nombre) => (p.porKg ? `${cantidad(p, cant)} de ${nombre}` : cant > 1 ? `${cant} × ${nombre}` : nombre);

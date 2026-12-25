@@ -52,7 +52,7 @@ function venta(s) {
   const ult = mapa[caja.ultimo] && caja.lineas.find(l => l.id === caja.ultimo);
   const m = metaPremio(ticket, s.premios);
   const otras = caja.lineas.filter(l => l !== ult).slice(-3).reverse();
-  const fila = l => `<li><span>${mapa[l.id].porKg ? `${cantidad(mapa[l.id], l.cant)} de ${esc(corto(mapa[l.id]))}` : `${l.cant} × ${esc(mapa[l.id].nombre)}`}</span><b>${pesos(precioFinal(mapa[l.id]) * l.cant)}</b></li>`;
+  const fila = l => `<li><span>${mapa[l.id].porKg ? `${cantidad(mapa[l.id], l.cant)} de ${esc(corto(mapa[l.id]))}` : `${cantidad(mapa[l.id], l.cant)} × ${esc(mapa[l.id].nombre)}`}</span><b>${pesos(precioFinal(mapa[l.id]) * l.cant)}</b></li>`;
   const cobro = caja.fase === 'cobro';
   return `${cab}<section class="cl-venta">
     <div class="cl-compra">${ult ? `<div class="cl-ultimo">${foto(mapa[ult.id], 'cl-foto')}<p><strong>${esc(mapa[ult.id].nombre)}</strong><b>${pesos(precioFinal(mapa[ult.id]) * ult.cant)}</b></p></div>` : ''}

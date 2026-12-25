@@ -1,9 +1,12 @@
 // Estado compartido de la demo entre pestañas (tienda, panel y TVs) sin servidor.
-// En producción esto es la base en la nube; acá se simula con localStorage + BroadcastChannel.
+// En la maqueta vive en localStorage + BroadcastChannel; con NUBE, además se sincroniza entre equipos (ui/nube.js).
 import { CATALOGO, generarHistorial } from '../lib/demo-datos.js';
 import { aplicarCambios } from '../lib/catalogo.js';
 import { reglas } from '../lib/canasta.js';
 import { CONFIG_EJEMPLO, sinNumeroViejo } from '../lib/config.js';
+import { diferencias } from '../lib/sincro.js';
+import { NUBE } from './modo.js';
+import { iniciar, subir, avisoLocal } from './nube.js';
 import { PREMIOS_EJEMPLO } from '../lib/premios.js';
 
 const CLAVE = 'wallace-demo-v1';
@@ -24,7 +27,7 @@ const inicial = () => ({
   config: { ...CONFIG_EJEMPLO },
   premios: structuredClone(PREMIOS_EJEMPLO), // premios por compra que define el dueño
   redes: [], // cola de publicaciones del gestor de redes
-  pedidos: [
+  pedidos: NUBE ? [] : [
     { numero: 1040, nombre: 'Clara (ejemplo)', celular: '1100000001', entrega: 'retiro', pago: 'mp', reemplazo: 'similar', estado: 'nuevo', hora: '16:12', franja: 'De 19 a 20 h', lineas: [{ id: 'leche', cant: 2 }, { id: 'cafe', cant: 1 }, { id: 'medialunas', cant: 1 }] },
     { numero: 1041, nombre: 'Tomás (ejemplo)', celular: '1100000002', entrega: 'envio', direccion: 'Calle Falsa 123', pago: 'efectivo', reemplazo: 'llamar', estado: 'armando', hora: '16:30', lineas: [{ id: 'asado', cant: 2 }, { id: 'chorizo', cant: 1 }, { id: 'carbon', cant: 1 }, { id: 'vino', cant: 2 }] },
     { numero: 1042, nombre: 'Lucía (ejemplo)', celular: '1100000003', entrega: 'retiro', pago: 'transferencia', reemplazo: 'nada', estado: 'listo', hora: '15:55', franja: 'De 18 a 19 h', avisado: true, lineas: [{ id: 'detergente', cant: 1 }, { id: 'lavandina', cant: 2 }, { id: 'esponja', cant: 1 }] },
@@ -44,9 +47,10 @@ export function leer() {
 }
 
 export function cambiar(fn) {
-  const e = leer();
+  const e = leer(), antes = NUBE && leer();
   fn(e);
   localStorage.setItem(CLAVE, JSON.stringify(e));
+  if (NUBE) subir(diferencias(antes, e));
   canal?.postMessage('cambio');
   return e;
 }
@@ -63,7 +67,16 @@ export function catalogo(e = leer()) {
 export const porId = cat => Object.fromEntries(cat.map(p => [p.id, p]));
 
 /** Llama a cb cada vez que otra pestaña (o ésta) cambia algo. */
+const oyentes = new Set();
 export function escuchar(cb) {
+  oyentes.add(cb);
   canal?.addEventListener('message', () => cb(leer()));
   addEventListener('storage', ev => { if (ev.key === CLAVE || ev.key === null) cb(leer()); });
 }
+
+canal?.addEventListener('message', m => { if (m.data === 'cambio') avisoLocal(); });
+iniciar({
+  leer,
+  guardar: e => localStorage.setItem(CLAVE, JSON.stringify(e)),
+  avisar: () => { canal?.postMessage('nube'); const e = leer(); oyentes.forEach(cb => cb(e)); },
+});

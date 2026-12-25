@@ -14,6 +14,9 @@ document.addEventListener('click', ev => { if (ev.detail > 1 && performance.now(
 
 export const hayDialogo = () => Boolean(document.querySelector('dialog[open]'));
 
+// Al cerrar una ventana, Chrome y Edge devuelven el foco al campo pero sin cursor: se ve activo y no escribe. Soltarlo obliga a enfocar de nuevo.
+const soltarFoco = () => document.activeElement?.blur();
+
 export function abrirDialogo(id, alEnviar, alCerrar) {
   const d = $(id), f = $('form', d), err = $('.cj-error', d);
   if (err) err.textContent = '';
@@ -21,7 +24,7 @@ export function abrirDialogo(id, alEnviar, alCerrar) {
     ev.preventDefault();
     const error = alEnviar?.();
     if (error) { err.textContent = error; $('input:not([type=radio])', d)?.select(); }
-    else { d.onclose = null; d.close(); cerradoEn = performance.now(); alCerrar?.(); } // en el acto: el evento close llega tarde y se perdería un escaneo
+    else { d.onclose = null; d.close(); soltarFoco(); cerradoEn = performance.now(); alCerrar?.(); } // en el acto: el evento close llega tarde y se perdería un escaneo
   };
   d.onclose = alCerrar;
   d.showModal();

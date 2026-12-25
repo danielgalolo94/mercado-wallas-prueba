@@ -97,7 +97,7 @@ entrada.addEventListener('keydown', ev => {
 $('#opciones').addEventListener('click', ev => { const li = ev.target.closest('[data-op]'); if (li) tomar(hallados[Number(li.dataset.op)]); });
 
 /** Toda baja queda anotada con caja, hora y monto. */
-const anotar = (que, monto) => e => { e.anulaciones = [...(e.anulaciones || []), { caja: NRO, dia: dia(), hora: hora(), que, monto }].slice(-2000); };
+const anotar = (que, monto) => e => { e.anulaciones = [...(e.anulaciones || []), { id: crypto.randomUUID(), caja: NRO, dia: dia(), hora: hora(), que, monto }].slice(-2000); };
 
 const limpiar = () => { entrada.value = ''; opciones([]); cantPedida = null; };
 const HACER = {

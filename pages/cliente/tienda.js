@@ -7,6 +7,8 @@ import { visibles, ofertas } from '../../lib/catalogo.js';
 import { cobro } from '../../lib/config.js';
 import { franjasDelDia, tomaPedidos, HORARIO_WALLAS } from '../../lib/horario.js';
 import { totales, pesos, precioFinal, mensajePedido, mensajeListo, faltaParaEnviar, linkWhatsApp, franjasRetiro, agregarKit } from '../../lib/pedido.js';
+import { NUBE } from '../../ui/modo.js';
+import { enviarPedido } from '../../ui/nube.js';
 import { tarjeta, control } from './tarjeta.js';
 import { mostrarSugerencias, olvidos, miniTarjeta, aceptada } from './sugerencias.js';
 import { foto } from '../../ui/foto.js';
@@ -89,7 +91,7 @@ function actualizarEnvio() {
   const btn = $('#enviar');
   btn.setAttribute('aria-disabled', String(falta.length > 0 || !toma.abierto));
   const cfg = leer().config;
-  btn.href = falta.length || !toma.abierto ? '#' : linkWhatsApp(cfg.whatsapp || WA_COMERCIO, mensajePedido({ ...d, numero: leer().proximo }, mapa, cfg));
+  btn.href = falta.length || !toma.abierto ? '#' : linkWhatsApp(cfg.whatsapp || WA_COMERCIO, mensajePedido({ ...d, numero: NUBE ? undefined : leer().proximo }, mapa, cfg));
   $('#aliasInfo').hidden = d.pago !== 'transferencia' || !cfg.alias;
   $('#aliasInfo').textContent = cfg.alias ? `Alias para transferir: ${cfg.alias}${cfg.titular ? ' · ' + cfg.titular : ''}. Lo vas a tener también en el mensaje.` : '';
   $('#falta').textContent = !toma.abierto ? '' : falta.length ? 'Para enviar falta: ' + falta.map(x => NOMBRES_FALTA[x]).join(', ') + '.' : 'Se abre WhatsApp con el pedido armado: sólo tocás enviar.';
@@ -128,19 +130,48 @@ $('#abrirCarrito').addEventListener('click', () => { $('#carrito').classList.add
 $('#cerrarCarrito').addEventListener('click', () => { $('#carrito').classList.remove('abierto'); $('#abrirCarrito').focus(); });
 addEventListener('keydown', ev => { if (ev.key === 'Escape') { $('#carrito').classList.remove('abierto'); $('#hojaSug').hidden = true; } });
 
+let enviando = false;
+// El mismo pedido lleva el mismo uid hasta que vuelve con número: reintentar no lo duplica, ni recargando la página.
+function uidDe(d) {
+  const que = JSON.stringify(d);
+  let g = null; try { g = JSON.parse(sessionStorage.getItem('wallas-envio')); } catch { /* primero */ }
+  if (g?.que !== que) sessionStorage.setItem('wallas-envio', JSON.stringify(g = { que, uid: crypto.randomUUID() }));
+  return g.uid;
+}
+async function enviarALaNube(d) {
+  if (enviando) return;
+  enviando = true;
+  const uid = uidDe(d);
+  const q = new URLSearchParams(location.search);
+  const ventana = q.has('sinwa') ? null : open('', '_blank'); // se abre en el toque: después de esperar, el celular la bloquearía
+  $('#falta').textContent = 'Enviando el pedido…';
+  const r = await enviarPedido({ ...d, uid, prueba: q.has('hora') });
+  enviando = false;
+  if (r.error) { ventana?.close(); $('#falta').textContent = r.error; return; }
+  const cfg = leer().config, url = linkWhatsApp(cfg.whatsapp || WA_COMERCIO, mensajePedido({ ...d, numero: r.numero, codigo: uid.slice(0, 4).toUpperCase() }, mapa, cfg));
+  if (r.numero) sessionStorage.removeItem('wallas-envio');
+  confirmado(d, r.numero);
+  if (ventana) { ventana.opener = null; ventana.location.href = url; } else if (!q.has('sinwa')) location.href = url;
+}
+
 $('#enviar').addEventListener('click', ev => {
   const d = datosForm();
   if (!pedidosAhora().abierto || faltaParaEnviar(d).length) { ev.preventDefault(); return; }
+  if (NUBE) { ev.preventDefault(); enviarALaNube(d); return; }
   let numero;
   cambiar(e => { numero = e.proximo++; e.pedidos.unshift({ ...d, numero, estado: 'nuevo', hora: ahora() }); });
-  localStorage.setItem('wallace-ultimo', JSON.stringify(carrito));
-  $('#burbujaListo').textContent = mensajeListo({ ...d, numero }, leer().config);
-  $('#codigoRetiro').innerHTML = d.entrega === 'retiro' ? `<span>Tu número de retiro</span><b>#${numero}</b><small>${esc(d.franja)}</small>` : `<span>Pedido</span><b>#${numero}</b><small>Te avisamos cuando sale</small>`;
-  $('#datos').hidden = true;
-  $('#enviado').hidden = false;
+  confirmado(d, numero);
   // En el mockup no hace falta abrir WhatsApp de verdad.
   if (new URLSearchParams(location.search).has('sinwa')) ev.preventDefault();
 });
+
+function confirmado(d, numero) {
+  localStorage.setItem('wallace-ultimo', JSON.stringify(carrito));
+  $('#burbujaListo').textContent = mensajeListo({ ...d, numero }, leer().config);
+  $('#codigoRetiro').innerHTML = !numero ? '<span>No hubo señal</span><b>Mandá el WhatsApp</b><small>Con ese mensaje tu pedido llega igual. El número te lo pasamos ahí.</small>' : d.entrega === 'retiro' ? `<span>Tu número de retiro</span><b>#${numero}</b><small>${esc(d.franja)}</small>` : `<span>Pedido</span><b>#${numero}</b><small>Te avisamos cuando sale</small>`;
+  $('#datos').hidden = true;
+  $('#enviado').hidden = false;
+}
 $('#nuevo').addEventListener('click', () => {
   carrito = []; guardarCarrito();
   $('#datos').hidden = false; $('#enviado').hidden = true;

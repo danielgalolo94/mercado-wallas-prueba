@@ -38,7 +38,7 @@ export function cobrar(nro, alCerrar) {
     const v = cerrarVenta({ lineas: s.caja.lineas, cat: s.mapa, premios: s.premios, medio: medio(), recibido: monto(), pctEfectivo: s.pct, mostrado });
     if (v.error) { pintar(); return v.error; }
     actualizar(nro, () => ({ lineas: [], ultimo: null, fase: 'gracias', cierre: { total: v.total, medio: v.medio, vuelto: v.vuelto, premio: v.premio } }),
-      e => { e.ventasCaja = [...(e.ventasCaja || []), { ...v, caja: nro, dia: dia(), hora: hora() }].slice(-2000); });
+      e => { e.ventasCaja = [...(e.ventasCaja || []), { ...v, id: crypto.randomUUID(), caja: nro, dia: dia(), hora: hora() }].slice(-2000); });
   }, () => {
     repintar = null;
     actualizar(nro, c => (c.fase === 'cobro' ? { fase: 'venta', cierre: null } : {}));
