@@ -80,8 +80,9 @@
       </label>
       <p class="muted chico" id="aliasInfo" hidden></p>
       <label>Tu nombre<input name="nombre" autocomplete="given-name" required></label>
-      <label>Tu celular<input name="celular" inputmode="tel" autocomplete="tel" required placeholder="11 2345 6789"><small class="muted">Te avisamos por WhatsApp cuando el pedido esté listo.</small></label>
+      <label>Tu WhatsApp<input name="celular" inputmode="tel" autocomplete="tel" required placeholder="11 2345 6789"><small class="muted">Poné el mismo teléfono con el que pedís, con característica: ahí te avisamos cuando esté listo.</small></label>
       <label class="check"><input type="checkbox" name="promos" checked> Quiero recibir las ofertas de la semana por WhatsApp (me puedo dar de baja cuando quiera).</label>
+      <p class="sin-pedidos" id="sinPedidos" role="status" hidden><b id="sinPedidosTexto"></b> <a href="tienda.html?hora=11:40&amp;dia=1">Demo: probar con el súper abierto</a></p>
       <a class="btn btn-wa enviar" id="enviar" href="#" target="_blank" rel="noopener" aria-disabled="true">Enviar pedido por WhatsApp</a>
       <p class="muted chico" id="falta" role="status"></p>
     </form>

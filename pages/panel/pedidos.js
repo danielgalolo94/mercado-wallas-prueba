@@ -1,7 +1,7 @@
 // Panel · pedidos: tablero Nuevo → Armando → Listo y aviso por WhatsApp al cliente.
 import { $, esc, toast } from '../../ui/dom.js';
 import { cambiar, porId } from '../../ui/estado.js';
-import { totales, pesos, mensajeListo, linkWhatsApp } from '../../lib/pedido.js';
+import { totales, pesos, mensajeListo, linkWhatsApp, celularWA } from '../../lib/pedido.js';
 import { cobro } from '../../lib/config.js';
 let cfg = {};
 
@@ -37,15 +37,17 @@ export function pintarPedidos(e, cat) {
 
 function tarjetaPedido(p, c, mapa) {
   const t = cobro(totales(p.lineas, mapa).total, p.pago, cfg.descuentoEfectivo);
-  const aviso = c.id === 'listo'
-    ? (p.avisado ? '<span class="ok-avisado">✔ Cliente avisado</span>' : `<a class="btn btn-wa" data-avisar="${p.numero}" href="${linkWhatsApp('54' + p.celular, mensajeListo(p, cfg))}" target="_blank" rel="noopener">Avisar por WhatsApp</a>`)
-    : '';
+  // Un solo toque: "Listo y avisar" pasa el pedido a Listos y abre WhatsApp con el teléfono que lo pidió.
+  const wa = (texto, clase) => `<a class="btn ${clase}" data-avisar="${p.numero}" href="${linkWhatsApp(celularWA(p.celular), mensajeListo(p, cfg))}" target="_blank" rel="noopener">${texto}</a>`;
+  const aviso = c.id !== 'listo' ? '' : p.avisado ? `<span class="ok-avisado">✔ Cliente avisado</span>${wa('Avisar de nuevo', '')}` : wa('Avisar por WhatsApp', 'btn-wa');
+  const seguir = c.id === 'armando' ? wa('Listo y avisar', 'btn-wa')
+    : `<button class="btn ${c.id === 'listo' ? '' : 'btn-primario'}" type="button" data-mover="${p.numero}" data-a="${c.sig}">${c.accion}</button>`;
   return `<article class="ped">
     <div class="ped-cab"><b>#${p.numero} · ${esc(p.nombre)}</b><span class="muted">${esc(p.hora)}</span></div>
     <ul>${p.lineas.map(l => `<li>${l.cant} × ${esc(mapa[l.id]?.nombre || l.id)}</li>`).join('')}</ul>
-    <div class="meta"><b>${pesos(t.total)}</b><span>${ENTREGA[p.entrega] || ''}${p.entrega === 'retiro' && p.franja ? ' · ' + esc(p.franja) : ''}</span><span>${PAGO[p.pago] || ''}</span><span>${REEMPLAZO[p.reemplazo] || ''}</span></div>
+    <div class="meta"><b>${pesos(t.total)}</b><span>${ENTREGA[p.entrega] || ''}${p.entrega === 'retiro' && p.franja ? ' · ' + esc(p.franja) : ''}</span><span>Avisar al ${esc(p.celular)}</span><span>${PAGO[p.pago] || ''}</span><span>${REEMPLAZO[p.reemplazo] || ''}</span></div>
     ${p.entrega === 'envio' && p.direccion ? `<div class="meta">${esc(p.direccion)}</div>` : ''}
-    <div class="acciones">${aviso}<button class="btn ${c.id === 'listo' ? '' : 'btn-primario'}" type="button" data-mover="${p.numero}" data-a="${c.sig}">${c.accion}</button></div>
+    <div class="acciones">${aviso}${seguir}</div>
   </article>`;
 }
 
@@ -55,13 +57,12 @@ export function eventosPedidos(repintar) {
     if (m) {
       const n = Number(m.dataset.mover);
       cambiar(e => { const p = e.pedidos.find(x => x.numero === n); if (p) p.estado = m.dataset.a; });
-      if (m.dataset.a === 'listo') toast(`Pedido #${n} listo: avisale al cliente`);
       repintar();
     }
     const a = ev.target.closest('[data-avisar]');
     if (a) {
       const n = Number(a.dataset.avisar);
-      cambiar(e => { const p = e.pedidos.find(x => x.numero === n); if (p) p.avisado = true; });
+      cambiar(e => { const p = e.pedidos.find(x => x.numero === n); if (p) { p.avisado = true; if (p.estado === 'armando') p.estado = 'listo'; } });
       if (new URLSearchParams(location.search).has('sinwa')) ev.preventDefault();
       setTimeout(repintar, 50);
     }

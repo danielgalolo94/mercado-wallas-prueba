@@ -164,3 +164,5 @@ img.em{width:48px;height:48px;border-radius:4px;object-fit:cover;flex:none}
 @media (min-width:760px){.portada-mov{margin:0;height:140svh}.pm-fijo{padding:36px}.pm-promos{flex-direction:row;flex-wrap:wrap}}
 @media (prefers-reduced-motion: reduce){.portada-mov{height:auto}.pm-fijo{position:relative;height:auto;min-height:520px;gap:20px}.pm-foto{animation:none;transform:none}.pm-promos li{transform:none}}
 @media (max-height:500px) and (orientation:landscape){.portada-mov{height:auto}.pm-fijo{position:relative;height:auto;gap:16px}.pm-promos li{transform:none}}
+.sin-pedidos{margin:0;padding:12px 14px;border:2px solid var(--marca);border-radius:10px;font-size:15px}
+.sin-pedidos a{display:block;padding:12px 0 2px;color:inherit;font-size:13.5px}

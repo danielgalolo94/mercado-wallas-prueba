@@ -5,7 +5,7 @@ import { leer, cambiar, catalogo, porId, escuchar, WA_COMERCIO } from '../../ui/
 import { CATEGORIAS, KITS } from '../../lib/demo-datos.js';
 import { visibles, ofertas } from '../../lib/catalogo.js';
 import { cobro } from '../../lib/config.js';
-import { franjasDelDia, HORARIO_WALLAS } from '../../lib/horario.js';
+import { franjasDelDia, tomaPedidos, HORARIO_WALLAS } from '../../lib/horario.js';
 import { totales, pesos, precioFinal, mensajePedido, mensajeListo, faltaParaEnviar, linkWhatsApp, franjasRetiro, agregarKit } from '../../lib/pedido.js';
 import { tarjeta, control } from './tarjeta.js';
 import { mostrarSugerencias, olvidos, miniTarjeta, aceptada } from './sugerencias.js';
@@ -18,7 +18,7 @@ let mapa = porId(cat);
 let categoria = '';
 let carrito = JSON.parse(localStorage.getItem('wallace-carrito') || '[]');
 
-const NOMBRES_FALTA = { productos: 'elegí productos', nombre: 'tu nombre', celular: 'tu celular', direccion: 'la dirección' };
+const NOMBRES_FALTA = { productos: 'elegí productos', hora: 'a qué hora pasás', nombre: 'tu nombre', celular: 'tu celular con característica', direccion: 'la dirección' };
 const cantDe = id => carrito.find(l => l.id === id)?.cant || 0;
 const lineasValidas = () => carrito.filter(l => mapa[l.id]?.activo);
 const guardarCarrito = () => localStorage.setItem('wallace-carrito', JSON.stringify(carrito));
@@ -57,7 +57,7 @@ function pintarCatalogo() {
 function datosForm() {
   const f = new FormData($('#datos'));
   const fr = $('#franja');
-  return { lineas: lineasValidas(), franja: fr.selectedOptions[0]?.textContent || '', entrega: f.get('entrega'), direccion: f.get('direccion'), reemplazo: f.get('reemplazo'), pago: f.get('pago'), nombre: f.get('nombre'), celular: f.get('celular') };
+  return { lineas: lineasValidas(), franja: fr.value ? fr.selectedOptions[0].textContent : '', entrega: f.get('entrega'), direccion: f.get('direccion'), reemplazo: f.get('reemplazo'), pago: f.get('pago'), nombre: f.get('nombre'), celular: f.get('celular') };
 }
 
 function pintarCarrito() {
@@ -83,14 +83,16 @@ function actualizarEnvio() {
   const d = datosForm();
   $('#campoDir').hidden = d.entrega !== 'envio';
   $('#campoFranja').hidden = d.entrega !== 'retiro';
-  const falta = faltaParaEnviar(d);
+  const falta = faltaParaEnviar(d), toma = pedidosAhora();
+  $('#sinPedidos').hidden = toma.abierto;
+  $('#sinPedidosTexto').textContent = toma.texto;
   const btn = $('#enviar');
-  btn.setAttribute('aria-disabled', String(falta.length > 0));
+  btn.setAttribute('aria-disabled', String(falta.length > 0 || !toma.abierto));
   const cfg = leer().config;
-  btn.href = falta.length ? '#' : linkWhatsApp(cfg.whatsapp || WA_COMERCIO, mensajePedido({ ...d, numero: leer().proximo }, mapa, cfg));
+  btn.href = falta.length || !toma.abierto ? '#' : linkWhatsApp(cfg.whatsapp || WA_COMERCIO, mensajePedido({ ...d, numero: leer().proximo }, mapa, cfg));
   $('#aliasInfo').hidden = d.pago !== 'transferencia' || !cfg.alias;
   $('#aliasInfo').textContent = cfg.alias ? `Alias para transferir: ${cfg.alias}${cfg.titular ? ' · ' + cfg.titular : ''}. Lo vas a tener también en el mensaje.` : '';
-  $('#falta').textContent = falta.length ? 'Para enviar falta: ' + falta.map(x => NOMBRES_FALTA[x]).join(', ') + '.' : 'Se abre WhatsApp con el pedido armado: sólo tocás enviar.';
+  $('#falta').textContent = !toma.abierto ? '' : falta.length ? 'Para enviar falta: ' + falta.map(x => NOMBRES_FALTA[x]).join(', ') + '.' : 'Se abre WhatsApp con el pedido armado: sólo tocás enviar.';
 }
 
 function pintar() { pintarCatalogo(); pintarCarrito(); }
@@ -128,7 +130,7 @@ addEventListener('keydown', ev => { if (ev.key === 'Escape') { $('#carrito').cla
 
 $('#enviar').addEventListener('click', ev => {
   const d = datosForm();
-  if (faltaParaEnviar(d).length) { ev.preventDefault(); return; }
+  if (!pedidosAhora().abierto || faltaParaEnviar(d).length) { ev.preventDefault(); return; }
   let numero;
   cambiar(e => { numero = e.proximo++; e.pedidos.unshift({ ...d, numero, estado: 'nuevo', hora: ahora() }); });
   localStorage.setItem('wallace-ultimo', JSON.stringify(carrito));
@@ -172,13 +174,16 @@ function ahoraDemo() {
   if (q.get('hora')) { const [h, m] = q.get('hora').split(':').map(Number); d.setHours(h, m || 0, 0, 0); }
   return d;
 }
+function pedidosAhora() { return tomaPedidos(ahoraDemo(), leer().config.turnos || HORARIO_WALLAS); }
+// Con la tienda abierta un rato largo, las horas que ya pasaron se van solas.
+setInterval(() => { pintarFranjas(); actualizarEnvio(); }, 60000);
 function pintarFranjas() {
   const turnos = leer().config.turnos || HORARIO_WALLAS;
   const sel = $('#franja'), previa = sel.value;
-  sel.innerHTML = franjasDelDia(ahoraDemo(), turnos).map(f => `<option value="${f.id}">${f.texto}</option>`).join('');
+  sel.innerHTML = '<option value="">Elegí la hora</option>' + franjasDelDia(ahoraDemo(), turnos).map(f => `<option value="${f.id}">${f.texto}</option>`).join('');
   if ([...sel.options].some(o => o.value === previa)) sel.value = previa;
   const corte = (turnos.semana || []).length > 1 ? `De ${turnos.semana[0][1]} a ${turnos.semana[1][0]} h el súper cierra: elegí antes o después.` : '';
-  $('#franjaNota').textContent = ['De vuelta de la playa: lo tenemos armado y te avisamos.', corte].filter(Boolean).join(' ');
+  $('#franjaNota').textContent = ['Te avisamos por WhatsApp cuando está listo.', corte].filter(Boolean).join(' ');
 }
 pintarFranjas();
 revisarRepetir();
