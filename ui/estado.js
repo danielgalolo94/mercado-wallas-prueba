@@ -3,13 +3,13 @@
 import { CATALOGO, generarHistorial } from '../lib/demo-datos.js';
 import { aplicarCambios } from '../lib/catalogo.js';
 import { reglas } from '../lib/canasta.js';
-import { CONFIG_EJEMPLO } from '../lib/config.js';
+import { CONFIG_EJEMPLO, sinNumeroViejo } from '../lib/config.js';
 import { PREMIOS_EJEMPLO } from '../lib/premios.js';
 
 const CLAVE = 'wallace-demo-v1';
 const canal = 'BroadcastChannel' in self ? new BroadcastChannel('wallace-demo') : null;
 
-export const WA_COMERCIO = '+54 9 11 0000-0000'; // número de ejemplo
+export const WA_COMERCIO = CONFIG_EJEMPLO.whatsapp;
 export const HISTORIAL = generarHistorial(1800, 1);
 export const REGLAS = reglas(HISTORIAL, { minVeces: 8 });
 // Cuántos pedidos llevan cada producto (para el modo automático de la TV).
@@ -36,7 +36,10 @@ const inicial = () => ({
 });
 
 export function leer() {
-  try { return { ...inicial(), ...JSON.parse(localStorage.getItem(CLAVE) || '{}') }; }
+  try {
+    const e = { ...inicial(), ...JSON.parse(localStorage.getItem(CLAVE) || '{}') };
+    return { ...e, config: sinNumeroViejo(e.config) };
+  }
   catch { return inicial(); }
 }
 
