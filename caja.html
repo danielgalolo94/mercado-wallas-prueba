@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mercado Wallas · Caja (maqueta)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Permanent+Marker&display=swap">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/caja.css">
+</head>
+<body>
+<header class="cj-barra">
+  <a href="panel.html#premios" class="cj-volver" aria-label="Volver al panel"><img src="img/logo-wallas.png" alt="" width="40" height="40"></a>
+  <h1><label for="cajaNro">Caja</label> <select id="cajaNro"><option>1</option><option>2</option><option>3</option><option>4</option></select></h1>
+  <span class="cj-demo">Maqueta: no factura</span>
+  <button class="btn" type="button" data-hacer="cierre">Resumen</button>
+  <a class="btn" id="abrirCliente" target="_blank" rel="opener">Pantalla del cliente</a>
+  <button class="btn-tema" id="tema" type="button"></button>
+</header>
+
+<main class="cj">
+  <section class="cj-ticket" aria-label="Ticket">
+    <form id="lector" class="cj-lector" autocomplete="off">
+      <label for="entrada">Escaneá o escribí el producto</label>
+      <div class="cj-entrada"><input id="entrada" enterkeyhint="done" spellcheck="false" placeholder="3*lavandina" role="combobox" aria-expanded="false" aria-controls="opciones" aria-describedby="aviso"><button class="btn btn-primario" type="submit">Agregar</button></div>
+      <ul id="opciones" class="cj-opciones" role="listbox" aria-label="Productos encontrados" hidden></ul>
+      <p id="aviso" class="cj-aviso" role="status"></p>
+    </form>
+    <ol id="lineas" class="cj-lineas"></ol>
+  </section>
+
+  <section class="cj-cobro" aria-label="Total y cobro">
+    <div class="cj-total"><span id="unidades"></span><b id="total" aria-live="polite"></b><small id="detalle"></small></div>
+    <p id="decile" class="cj-decile" hidden></p>
+    <button class="btn btn-primario cj-cobrar" type="button" data-hacer="cobrar">Cobrar <kbd>F2</kbd></button>
+    <div class="cj-acciones">
+      <button class="btn" type="button" data-hacer="esperar"><span id="txtEspera">Dejar en espera</span> <kbd>F4</kbd></button>
+      <button class="btn" type="button" data-hacer="anular">Anular ticket <kbd>F8</kbd></button>
+    </div>
+    <h2>Sin código de barras</h2>
+    <div id="rapidos" class="cj-rapidos"></div>
+    <button class="btn cj-ejemplo" type="button" data-hacer="ejemplo">Cargar una compra de ejemplo</button>
+  </section>
+</main>
+
+<dialog id="dlgPeso" aria-labelledby="pesoTit"><form method="dialog">
+  <h2 id="pesoTit"></h2>
+  <label>Kilos<input id="peso" inputmode="decimal" placeholder="0,750"></label>
+  <p class="cj-error" role="alert"></p>
+  <div class="cj-dlg-pie"><button class="btn" type="button" data-cerrar>Volver</button><button class="btn btn-primario" type="submit">Agregar</button></div>
+</form></dialog>
+
+<dialog id="dlgCobro" aria-labelledby="cobroTit"><form method="dialog">
+  <h2 id="cobroTit">Cobrar <b id="cobroTotal"></b></h2>
+  <fieldset id="medios" class="cj-medios"><legend>Cómo paga</legend></fieldset>
+  <div id="efectivo"><label>Con cuánto paga<input id="recibido" inputmode="numeric"></label><div id="billetes" class="cj-billetes"></div><p class="cj-vuelto"><span>Vuelto</span><b id="vuelto"></b></p></div>
+  <p class="cj-error" role="alert"></p>
+  <div class="cj-dlg-pie"><button class="btn" type="button" data-cerrar>Volver</button><button class="btn btn-primario" type="submit">Cerrar venta</button></div>
+</form></dialog>
+
+<dialog id="dlgPermiso" aria-labelledby="permisoTit"><form method="dialog">
+  <h2 id="permisoTit"></h2>
+  <label>Clave del encargado<input id="clave" type="password" inputmode="numeric" autocomplete="off"><small class="muted">En esta maqueta es 1234.</small></label>
+  <p class="cj-error" role="alert"></p>
+  <div class="cj-dlg-pie"><button class="btn" type="button" data-cerrar>Volver</button><button class="btn btn-primario" type="submit">Autorizar</button></div>
+</form></dialog>
+
+<dialog id="dlgCierre" aria-labelledby="cierreTit"><form method="dialog">
+  <h2 id="cierreTit"></h2><dl id="cierre" class="cj-cierre"></dl>
+  <div class="cj-dlg-pie"><button class="btn btn-primario" type="button" data-cerrar>Volver a la caja</button></div>
+</form></dialog>
+<script src="img/productos/lista.js"></script>
+<script type="module" src="pages/caja/caja.js"></script>
+</body>
+</html>
