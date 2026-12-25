@@ -4,6 +4,7 @@ import { cerrarVenta, leerMonto, MEDIOS, billetes } from '../../lib/caja.js';
 import { cobro } from '../../lib/config.js';
 import { pesos } from '../../lib/pedido.js';
 import { situacion, actualizar, hora, dia } from './datos.js';
+import { medir } from '../../ui/medir.js';
 import { abrirDialogo } from './dialogos.js';
 
 const monto = () => leerMonto($('#recibido').value);
@@ -39,6 +40,7 @@ export function cobrar(nro, alCerrar) {
     if (v.error) { pintar(); return v.error; }
     actualizar(nro, () => ({ lineas: [], ultimo: null, fase: 'gracias', cierre: { total: v.total, medio: v.medio, vuelto: v.vuelto, premio: v.premio } }),
       e => { e.ventasCaja = [...(e.ventasCaja || []), { ...v, id: crypto.randomUUID(), caja: nro, dia: dia(), hora: hora() }].slice(-2000); });
+    medir('caja_venta', { medio: v.medio, productos: v.lineas.length, bonus: v.premio?.regla });
   }, () => {
     repintar = null;
     actualizar(nro, c => (c.fase === 'cobro' ? { fase: 'venta', cierre: null } : {}));

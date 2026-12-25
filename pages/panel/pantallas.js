@@ -12,12 +12,13 @@ export function pintarPantallas(e) {
       <iframe class="vista-tv" src="tv.html?pantalla=${n}&vista=1" title="Vista previa de la TV ${n}" loading="lazy"></iframe>
       <label>Título<input type="text" data-campo="titulo" value="${esc(c.titulo)}" maxlength="40"></label>
       <div class="fila">
-        <label>Muestra<select data-campo="muestra"><option value="ofertas" ${c.muestra === 'ofertas' ? 'selected' : ''}>Sólo ofertas</option><option value="auto" ${c.muestra === 'auto' ? 'selected' : ''}>Automático: lo que más ganancia trae</option><option value="todo" ${c.muestra === 'todo' ? 'selected' : ''}>Todos los productos</option></select></label>
+        <label>Muestra<select data-campo="muestra"><option value="ofertas" ${c.muestra === 'ofertas' ? 'selected' : ''}>Sólo ofertas</option><option value="auto" ${c.muestra === 'auto' ? 'selected' : ''}>Automático: lo que más ganancia trae</option><option value="todo" ${c.muestra === 'todo' ? 'selected' : ''}>Todos los productos</option><option value="video" ${c.muestra === 'video' ? 'selected' : ''}>Sólo el video: cómo comprar por la web</option></select></label>
         <label>Sector<select data-campo="categoria"><option value="">Todo el súper</option>${CATEGORIAS.map(k => `<option ${c.categoria === k ? 'selected' : ''}>${k}</option>`).join('')}</select></label>
       </div>
       <div class="fila">
         <label>Cambia cada<select data-campo="segundos">${[5, 8, 12, 20].map(s => `<option value="${s}" ${c.segundos === s ? 'selected' : ''}>${s} segundos</option>`).join('')}</select></label>
         <label class="check"><input type="checkbox" data-campo="avisoWhatsApp" ${c.avisoWhatsApp ? 'checked' : ''}> Cartel «Pedí por WhatsApp» con QR</label>
+        <label class="check"><input type="checkbox" data-campo="video" ${c.video ? 'checked' : ''}> Alternar con el video «Cómo comprar por la web»</label>
       </div>
       <div class="acciones">
         <a class="btn btn-primario" href="tv.html?pantalla=${n}" target="_blank" rel="noopener">Abrir pantalla completa</a>

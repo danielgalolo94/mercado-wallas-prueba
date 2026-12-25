@@ -166,3 +166,10 @@ img.em{width:48px;height:48px;border-radius:4px;object-fit:cover;flex:none}
 @media (max-height:500px) and (orientation:landscape){.portada-mov{height:auto}.pm-fijo{position:relative;height:auto;gap:16px}.pm-promos li{transform:none}}
 .sin-pedidos{margin:0;padding:12px 14px;border:2px solid var(--marca);border-radius:10px;font-size:15px}
 .sin-pedidos a{display:block;padding:12px 0 2px;color:inherit;font-size:13.5px}
+
+/* Bonus mientras compran; el total, recién al final */
+.bonus{display:grid;gap:8px;margin:14px 0;padding:14px;background:#FFE600;color:#1A1A1A;border-radius:4px}
+.bonus b{font-size:18px;line-height:1.2}
+.bonus .btn{background:#fff;color:#0B4CA3;border-color:#0B4CA3;width:100%;height:auto;min-height:48px;white-space:normal}
+.calcular .btn{width:100%;min-height:52px}
+.total>span:last-child{white-space:nowrap}

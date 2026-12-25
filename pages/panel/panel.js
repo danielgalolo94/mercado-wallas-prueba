@@ -1,4 +1,5 @@
 // Panel del comercio: navegación y repintado en vivo.
+import { medir } from '../../ui/medir.js';
 import { $, toast } from '../../ui/dom.js';
 import { iniciarTema } from '../../ui/tema.js';
 import { leer, catalogo, escuchar, reiniciar } from '../../ui/estado.js';
@@ -32,6 +33,7 @@ function repintar({ productos = true } = {}) {
 }
 
 function ir(sec) {
+  medir('panel_seccion', { seccion: sec });
   document.querySelectorAll('.menu [data-sec]').forEach(b => {
     if (b.dataset.sec === sec) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   });

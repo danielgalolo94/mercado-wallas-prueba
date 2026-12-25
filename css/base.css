@@ -59,3 +59,6 @@ a{color:var(--marca)}
 
 .cant b small{font-size:12px;line-height:1.15;display:block;text-align:center}
 .total small.por-peso{max-width:34ch;color:var(--txt);font-weight:500}
+.toast{width:max-content}
+a.btn.btn-primario{color:#fff}
+[data-tema="oscuro"] a.btn.btn-primario{color:#07162E}

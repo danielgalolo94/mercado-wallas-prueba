@@ -2,7 +2,7 @@
 import { NUBE } from './modo.js';
 import { aplicar, encolar, tanda, subirCola, recortar } from '../lib/sincro.js';
 
-const COLA = 'wallace-cola', MARCA = 'wallace-nube', SUBIDAS = 'wallace-subidas', APARTADOS = 'wallace-apartados', COPIA = 'wallace-demo-v1';
+const COLA = 'wallace-cola', MARCA = 'wallace-nube2', SUBIDAS = 'wallace-subidas', APARTADOS = 'wallace-apartados', COPIA = 'wallace-demo-v1';
 const pagina = /\/(panel|caja|cliente|tv)(\.html)?\/?$/.exec(location.pathname)?.[1] || 'tienda';
 const DEL_LOCAL = ['panel', 'caja', 'cliente'].includes(pagina);
 const CADA = { panel: 5000, caja: 10000, cliente: 6000, tv: 20000, tienda: 60000 }[pagina];

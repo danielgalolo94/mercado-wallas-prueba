@@ -1,4 +1,4 @@
-// Ingreso con clave: la del dueño abre todo; la de caja, sólo las cajas.
+// Ingreso con usuario y clave: el dueño abre todo; la caja, sólo las cajas.
 import { $ } from '../../ui/dom.js';
 import { NUBE } from '../../ui/modo.js';
 
@@ -10,7 +10,7 @@ $('#ingreso').addEventListener('submit', async ev => {
   ev.preventDefault();
   $('#error').textContent = '';
   try {
-    const r = await fetch('/api/entrar', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ clave: $('#clave').value }) });
+    const r = await fetch('/api/entrar', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ usuario: $('#usuario').value, clave: $('#clave').value }) });
     const j = await r.json();
     if (r.ok) { location.replace(destino(j.rol)); return; }
     $('#error').textContent = j.error;

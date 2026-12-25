@@ -14,9 +14,10 @@
   <img src="img/logo-wallas.png" alt="Mercado Wallas" width="96" height="96">
   <h1>Ingreso del local</h1>
   <form id="ingreso">
-    <input type="text" name="usuario" value="Mercado Wallas" autocomplete="username" hidden>
+    <label for="usuario">Usuario</label>
+    <input id="usuario" name="usuario" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required autofocus>
     <label for="clave">Clave</label>
-    <input id="clave" type="password" autocomplete="current-password" required autofocus>
+    <input id="clave" type="password" autocomplete="current-password" required>
     <p id="error" class="error" role="alert"></p>
     <button class="btn btn-primario">Entrar</button>
   </form>

@@ -34,7 +34,7 @@ const inicial = () => ({
   ],
   tv: {
     1: { muestra: 'ofertas', categoria: '', segundos: 8, avisoWhatsApp: true, titulo: 'Ofertas de la semana' },
-    2: { muestra: 'ofertas', categoria: 'Carnicería', segundos: 8, avisoWhatsApp: false, titulo: 'Carnicería' },
+    2: { muestra: 'ofertas', categoria: 'Carnicería', segundos: 8, avisoWhatsApp: false, video: true, titulo: 'Carnicería' },
   },
 });
 

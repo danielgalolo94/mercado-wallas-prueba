@@ -4,9 +4,11 @@ import { iniciarTema } from '../../ui/tema.js';
 import { leer, cambiar, catalogo, porId, escuchar, WA_COMERCIO } from '../../ui/estado.js';
 import { CATEGORIAS, KITS } from '../../lib/demo-datos.js';
 import { visibles, ofertas } from '../../lib/catalogo.js';
-import { cobro } from '../../lib/config.js';
+import { calcularPremio, bonusCompra } from '../../lib/premios.js';
 import { franjasDelDia, tomaPedidos, HORARIO_WALLAS } from '../../lib/horario.js';
-import { totales, pesos, precioFinal, mensajePedido, mensajeListo, faltaParaEnviar, linkWhatsApp, franjasRetiro, agregarKit, siguiente, hayPeso, ticketPedido, AVISO_PESO } from '../../lib/pedido.js';
+import { totales, pesos, precioFinal, mensajePedido, mensajeListo, faltaParaEnviar, linkWhatsApp, franjasRetiro, agregarKit, siguiente, hayPeso, ticketPedido, textoPct, AVISO_PESO } from '../../lib/pedido.js';
+import { medir, midiendo } from '../../ui/medir.js';
+import { itemsGA } from '../../lib/medicion.js';
 import { NUBE } from '../../ui/modo.js';
 import { enviarPedido } from '../../ui/nube.js';
 import { tarjeta, control } from './tarjeta.js';
@@ -20,7 +22,14 @@ let mapa = porId(cat);
 let categoria = '';
 let carrito = JSON.parse(localStorage.getItem('wallace-carrito') || '[]');
 
-const NOMBRES_FALTA = { productos: 'elegí productos', hora: 'a qué hora pasás', nombre: 'tu nombre', celular: 'tu celular con característica', direccion: 'la dirección' };
+// El total no se muestra mientras compran: sale al tocar "Calcular el total" y se oculta si después cambia el pedido.
+let calculado = '', bonusVisto = '';
+const huella = () => JSON.stringify(lineasValidas());
+const totalALaVista = () => carrito.length > 0 && calculado === huella();
+const premioDe = lineas => calcularPremio(lineas, mapa, leer().premios).premio;
+const ticketDe = d => ticketPedido(d, mapa, leer().config.descuentoEfectivo, premioDe(d.lineas));
+
+const NOMBRES_FALTA = { total: 'calcular el total', productos: 'elegí productos', hora: 'a qué hora pasás', nombre: 'tu nombre', celular: 'tu celular con característica', direccion: 'la dirección' };
 const cantDe = id => carrito.find(l => l.id === id)?.cant || 0;
 const lineasValidas = () => carrito.filter(l => mapa[l.id]?.activo);
 const guardarCarrito = () => localStorage.setItem('wallace-carrito', JSON.stringify(carrito));
@@ -33,6 +42,7 @@ function sumar(id, delta) {
   carrito = carrito.filter(x => x.cant > 0);
   guardarCarrito();
   pintar();
+  medir(delta > 0 ? 'add_to_cart' : 'remove_from_cart', { currency: 'ARS', items: itemsGA([{ id, cant: Math.abs(cant - antes) }], mapa) });
   if (antes === 0 && delta > 0) mostrarSugerencias(id, carrito.map(x => x.id), mapa);
 }
 
@@ -60,11 +70,12 @@ function pintarCatalogo() {
 function datosForm() {
   const f = new FormData($('#datos'));
   const fr = $('#franja');
-  return { lineas: lineasValidas(), franja: fr.value ? fr.selectedOptions[0].textContent : '', entrega: f.get('entrega'), direccion: f.get('direccion'), reemplazo: f.get('reemplazo'), pago: f.get('pago'), nombre: f.get('nombre'), celular: f.get('celular') };
+  return { lineas: lineasValidas(), franja: fr.value ? fr.selectedOptions[0].textContent : '', entrega: f.get('entrega'), direccion: f.get('direccion'), reemplazo: f.get('reemplazo'), pago: f.get('pago'), nombre: f.get('nombre'), celular: f.get('celular'), promos: f.has('promos') };
 }
 
 function pintarCarrito() {
   const t = totales(lineasValidas(), mapa);
+  pintarBonus();
   $('#lineas').innerHTML = carrito.length ? carrito.map(l => {
     const p = mapa[l.id];
     if (!p) return '';
@@ -72,32 +83,49 @@ function pintarCarrito() {
   }).join('') : '<p class="muted vacio">Todavía no agregaste nada. Mirá las ofertas 👆</p>';
   const cfg = leer().config;
   const estimado = hayPeso(lineasValidas(), mapa);
-  const c = cobro(t.total, datosForm().pago, cfg.descuentoEfectivo);
-  $('#total').innerHTML = `<span>${estimado ? 'Total estimado' : 'Total'}${estimado ? `<small class="por-peso">${AVISO_PESO}</small>` : ''}${t.ahorro > 0 ? `<small>Ahorrás ${pesos(t.ahorro)} en ofertas</small>` : ''}${c.descuento ? `<small>Pagando en efectivo: −${pesos(c.descuento)} (${cfg.descuentoEfectivo} %)</small>` : ''}</span><span>${estimado ? '≈ ' : ''}${pesos(c.total)}</span>`;
+  const c = ticketDe(datosForm()), ver = totalALaVista();
+  $('#total').hidden = !ver;
+  $('#calcular').hidden = ver || !lineasValidas().length;
+  $('#calcular').textContent = calculado ? 'Recalcular el total' : 'Calcular el total';
+  $('#total').innerHTML = `<span>${estimado ? 'Total estimado' : 'Total'}${estimado ? `<small class="por-peso">${AVISO_PESO}</small>` : ''}${t.ahorro > 0 ? `<small>Ahorrás ${pesos(t.ahorro)} en ofertas</small>` : ''}${c.premio ? `<small>Tu bonus: ${esc(c.premio.nombre)} ${textoPct(c.premio.pct)} −${pesos(c.premio.descuento)}</small>` : ''}${c.descuento ? `<small>Pagando en efectivo: −${pesos(c.descuento)} (${cfg.descuentoEfectivo} %)</small>` : ''}</span><span>${estimado ? '≈ ' : ''}${pesos(c.total)}</span>`;
   const ol = carrito.length ? olvidos(carrito.map(x => x.id), mapa) : [];
   $('#olvido').hidden = !ol.length;
   $('#olvidoLista').innerHTML = ol.map(s => miniTarjeta(s, mapa[s.id])).join('');
   $('#abrirCarrito').hidden = !carrito.length;
   $('#barraCant').textContent = t.unidades;
-  $('#barraTotal').textContent = (estimado ? '≈ ' : '') + pesos(t.total);
   actualizarEnvio();
 }
+
+function pintarBonus() {
+  const b = bonusCompra(lineasValidas(), mapa, leer().premios), caja = $('#bonus');
+  caja.hidden = !b;
+  $('#barraBonus').textContent = b ? '🎁 Tenés un bonus' : '';
+  if (!b) { bonusVisto = ''; return; }
+  const que = b.ids.map(id => mapa[id].nombre).join(' o '), monto = `Compraste más de ${pesos(b.desde)}${b.grupo ? ` en ${b.grupo}` : ''}`;
+  caja.innerHTML = `<b>${esc(monto)}: ¡tenés un bonus!</b><span>${esc(que)} ${textoPct(b.pct)}.${b.estado === 'ganado' ? ' Ya está en tu pedido.' : ''}</span>`
+    + (b.estado === 'elegir' ? b.ids.slice(0, 3).map(id => `<button class="btn" type="button" data-accion="mas" data-id="${esc(id)}">Agregar ${esc(mapa[id].nombre)} ${textoPct(b.pct)}</button>`).join('') : '');
+  const marca = `${b.regla}/${b.pct}`;
+  if (marca !== bonusVisto) { bonusVisto = marca; if (listo) { toast(`${monto}. ¡Tenés un bonus!`); medir('bonus_alcanzado', { bonus: b.regla, pct: b.pct }); } }
+}
+let listo = false; // al abrir la página con el carrito ya cargado no se repite el aviso
 
 function actualizarEnvio() {
   const d = datosForm();
   $('#campoDir').hidden = d.entrega !== 'envio';
   $('#campoFranja').hidden = d.entrega !== 'retiro';
-  const falta = faltaParaEnviar(d), toma = pedidosAhora();
+  const falta = loQueFalta(d), toma = pedidosAhora();
   $('#sinPedidos').hidden = toma.abierto;
   $('#sinPedidosTexto').textContent = toma.texto;
   const btn = $('#enviar');
   btn.setAttribute('aria-disabled', String(falta.length > 0 || !toma.abierto));
   const cfg = leer().config;
-  btn.href = falta.length || !toma.abierto ? '#' : linkWhatsApp(cfg.whatsapp || WA_COMERCIO, mensajePedido({ ...d, numero: NUBE ? undefined : leer().proximo }, mapa, cfg));
+  btn.href = falta.length || !toma.abierto ? '#' : linkWhatsApp(cfg.whatsapp || WA_COMERCIO, mensajePedido({ ...d, numero: NUBE ? undefined : leer().proximo }, mapa, cfg, premioDe(d.lineas)));
   $('#aliasInfo').hidden = d.pago !== 'transferencia' || !cfg.alias;
   $('#aliasInfo').textContent = cfg.alias ? `Alias para transferir: ${cfg.alias}${cfg.titular ? ' · ' + cfg.titular : ''}. ${hayPeso(d.lineas, mapa) ? 'Transferí cuando te confirmemos el total final.' : 'Lo vas a tener también en el mensaje.'}` : '';
   $('#falta').textContent = !toma.abierto ? '' : falta.length ? 'Para enviar falta: ' + falta.map(x => NOMBRES_FALTA[x]).join(', ') + '.' : 'Se abre WhatsApp con el pedido armado: sólo tocás enviar.';
 }
+
+const loQueFalta = d => [...faltaParaEnviar(d), ...(d.lineas.length && !totalALaVista() ? ['total'] : [])];
 
 function pintar() { pintarCatalogo(); pintarCarrito(); }
 
@@ -120,6 +148,7 @@ document.addEventListener('click', ev => {
 $('#buscar').addEventListener('input', pintarCatalogo);
 $('#datos').addEventListener('input', actualizarEnvio);
 $('#datos').addEventListener('change', pintarCarrito);
+$('#calcular').addEventListener('click', () => { calculado = huella(); pintarCarrito(); const d = datosForm(); medir('begin_checkout', { currency: 'ARS', value: ticketDe(d).total, items: itemsGA(d.lineas, mapa) }); $('#total').scrollIntoView({ block: 'nearest' }); });
 $('#cerrarSug').addEventListener('click', () => { $('#hojaSug').hidden = true; });
 // La hoja de sugerencias no estorba: se va sola si el cliente sigue bajando o toca afuera.
 let scrollAlMostrar = 0;
@@ -128,7 +157,7 @@ addEventListener('scroll', () => { if (!$('#hojaSug').hidden && Math.abs(scrollY
 document.addEventListener('pointerdown', ev => {
   if (!$('#hojaSug').hidden && !ev.target.closest('#hojaSug, [data-accion]')) $('#hojaSug').hidden = true;
 });
-$('#abrirCarrito').addEventListener('click', () => { $('#carrito').classList.add('abierto'); $('#hojaSug').hidden = true; $('#cerrarCarrito').focus(); });
+$('#abrirCarrito').addEventListener('click', () => { $('#carrito').classList.add('abierto'); medir('view_cart'); $('#hojaSug').hidden = true; $('#cerrarCarrito').focus(); });
 $('#cerrarCarrito').addEventListener('click', () => { $('#carrito').classList.remove('abierto'); $('#abrirCarrito').focus(); });
 addEventListener('keydown', ev => { if (ev.key === 'Escape') { $('#carrito').classList.remove('abierto'); $('#hojaSug').hidden = true; } });
 
@@ -147,10 +176,10 @@ async function enviarALaNube(d) {
   const q = new URLSearchParams(location.search);
   const ventana = q.has('sinwa') ? null : open('', '_blank'); // se abre en el toque: después de esperar, el celular la bloquearía
   $('#falta').textContent = 'Enviando el pedido…';
-  const r = await enviarPedido({ ...d, uid, prueba: q.has('hora') });
+  const r = await enviarPedido({ ...d, uid, mostrado: ticketDe(d).total, prueba: q.has('hora') });
   enviando = false;
   if (r.error) { ventana?.close(); $('#falta').textContent = r.error; return; }
-  const cfg = leer().config, url = linkWhatsApp(cfg.whatsapp || WA_COMERCIO, mensajePedido({ ...d, numero: r.numero, codigo: uid.slice(0, 4).toUpperCase() }, mapa, cfg));
+  const cfg = leer().config, url = linkWhatsApp(cfg.whatsapp || WA_COMERCIO, mensajePedido({ ...d, numero: r.numero, codigo: uid.slice(0, 4).toUpperCase() }, mapa, cfg, premioDe(d.lineas)));
   if (r.numero) sessionStorage.removeItem('wallas-envio');
   confirmado(d, r.numero);
   if (ventana) { ventana.opener = null; ventana.location.href = url; } else if (!q.has('sinwa')) location.href = url;
@@ -158,16 +187,17 @@ async function enviarALaNube(d) {
 
 $('#enviar').addEventListener('click', ev => {
   const d = datosForm();
-  if (!pedidosAhora().abierto || faltaParaEnviar(d).length) { ev.preventDefault(); return; }
+  if (!pedidosAhora().abierto || loQueFalta(d).length) { ev.preventDefault(); return; }
   if (NUBE) { ev.preventDefault(); enviarALaNube(d); return; }
   let numero;
-  cambiar(e => { numero = e.proximo++; e.pedidos.unshift({ ...d, ticket: ticketPedido(d, mapa, e.config.descuentoEfectivo), numero, estado: 'nuevo', hora: ahora() }); });
+  cambiar(e => { numero = e.proximo++; e.pedidos.unshift({ ...d, ticket: ticketDe(d), numero, estado: 'nuevo', hora: ahora() }); });
   confirmado(d, numero);
   // En el mockup no hace falta abrir WhatsApp de verdad.
   if (new URLSearchParams(location.search).has('sinwa')) ev.preventDefault();
 });
 
 function confirmado(d, numero) {
+  medir('purchase', { transaction_id: numero ? String(numero) : 'sin-numero-' + Date.now().toString(36), currency: 'ARS', value: ticketDe(d).total, medio: d.pago, entrega: d.entrega, items: itemsGA(d.lineas, mapa) });
   localStorage.setItem('wallace-ultimo', JSON.stringify(carrito));
   $('#burbujaListo').textContent = mensajeListo({ ...d, numero }, leer().config);
   $('#codigoRetiro').innerHTML = !numero ? '<span>No hubo señal</span><b>Mandá el WhatsApp</b><small>Con ese mensaje tu pedido llega igual. El número te lo pasamos ahí.</small>' : d.entrega === 'retiro' ? `<span>Tu número de retiro</span><b>#${numero}</b><small>${esc(d.franja)}</small>` : `<span>Pedido</span><b>#${numero}</b><small>Te avisamos cuando sale</small>`;
@@ -175,7 +205,7 @@ function confirmado(d, numero) {
   $('#enviado').hidden = false;
 }
 $('#nuevo').addEventListener('click', () => {
-  carrito = []; guardarCarrito();
+  carrito = []; calculado = ''; guardarCarrito();
   $('#datos').hidden = false; $('#enviado').hidden = true;
   pintar(); revisarRepetir();
 });
@@ -221,6 +251,8 @@ function pintarFranjas() {
 pintarFranjas();
 revisarRepetir();
 pintar();
+listo = true;
+$('#avisoMedicion').hidden = !midiendo;
 
 // Portada: mientras bajás, la foto se acerca y las promos entran. Sólo transform (no mueve el layout).
 (function portadaQueSeMueve() {

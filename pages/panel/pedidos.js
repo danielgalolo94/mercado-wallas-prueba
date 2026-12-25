@@ -1,7 +1,7 @@
 // Panel · pedidos: tablero Nuevo → Armando → Listo y aviso por WhatsApp al cliente.
 import { $, esc, toast, ahora } from '../../ui/dom.js';
 import { leer, cambiar, catalogo, porId } from '../../ui/estado.js';
-import { totales, pesos, mensajeListo, linkWhatsApp, celularWA, ticketPedido, pesarTicket, textoCant } from '../../lib/pedido.js';
+import { totales, pesos, mensajeListo, linkWhatsApp, celularWA, ticketPedido, pesarTicket, textoCant, textoPct } from '../../lib/pedido.js';
 import { cobro } from '../../lib/config.js';
 let cfg = {};
 
@@ -60,7 +60,7 @@ function abrirTicket(p, mapa) {
   $('#ticket').innerHTML = `<h2>Mercado Wallas</h2><p><b>Pedido #${p.numero}</b><br>${esc([p.dia?.split('-').reverse().join('/'), p.hora].filter(Boolean).join(' '))}</p>
     <p>${esc(p.nombre)}<br>Cel. ${esc(p.celular)}${p.codigo ? `<br>Código de envío ${esc(p.codigo)}` : ''}<br>${p.entrega === 'envio' ? 'Envío: ' + esc(p.direccion) : 'Retira: ' + esc(p.franja || '')}</p>
     <table>${t.lineas.map(l => fila(l.porKg ? `${esc(textoCant(t.pesado ? { porKg: true } : l, l.cant))} de ${esc(l.nombre)}` : `${esc(l.cant)} × ${esc(l.nombre)}`, pesos(l.importe))).join('')}
-    ${t.descuento ? fila('Subtotal', pesos(t.subtotal)) + fila('Descuento en efectivo', '−' + pesos(t.descuento)) : ''}<tr class="tk-total"><td>${t.estimado ? 'Total estimado' : 'Total'}</td><td>${pesos(t.total)}</td></tr></table>
+    ${t.descuento || t.premio ? fila('Subtotal', pesos(t.subtotal)) : ''}${t.premio ? fila(`Bonus: ${esc(t.premio.nombre)} ${textoPct(t.premio.pct)}`, '−' + pesos(t.premio.descuento)) : ''}${t.descuento ? fila('Descuento en efectivo', '−' + pesos(t.descuento)) : ''}<tr class="tk-total"><td>${t.estimado ? 'Total estimado' : 'Total'}</td><td>${pesos(t.total)}</td></tr></table>
     <p>${PAGO[p.pago] || 'Pago a convenir'}: ${p.pagado ? `pagado ${esc(p.pagado.hora)}${p.pagado.comprobante ? `<br>Comprobante ${esc(p.pagado.comprobante)}` : ''}` : 'a cobrar'}</p><p class="tk-nota">No válido como factura</p>`;
   d.showModal();
 }

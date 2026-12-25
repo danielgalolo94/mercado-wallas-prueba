@@ -54,6 +54,7 @@
       <p class="muted vacio" id="sinResultados" hidden>No encontramos productos con ese nombre.</p>
     </section>
     <p class="contacto" id="contacto"></p>
+    <p class="pie-dg" id="avisoMedicion" hidden>Medimos el uso de la tienda con Google Analytics. No le mandamos tu nombre, tu teléfono ni tu dirección.</p>
     <p class="pie-dg">Hecho por <b>DG Soluciones IT</b> · mockup para Mercado Wallas</p>
   </main>
 
@@ -65,7 +66,7 @@
       <p class="muted chico">Lo que suelen llevar otros clientes con lo que elegiste.</p>
       <div id="olvidoLista" class="mini-lista"></div>
     </div>
-    <div class="total" id="total"></div>
+    <div class="bonus" id="bonus" role="status" hidden></div>
     <form id="datos" class="datos" novalidate>
       <fieldset><legend>¿Cómo lo recibís?</legend>
         <div class="seg"><label><input type="radio" name="entrega" value="retiro" checked> Paso a buscar (sin fila)</label><label><input type="radio" name="entrega" value="envio"> Envío a mi alquiler / casa</label></div>
@@ -81,8 +82,9 @@
       <p class="muted chico" id="aliasInfo" hidden></p>
       <label>Tu nombre<input name="nombre" autocomplete="given-name" required></label>
       <label>Tu WhatsApp<input name="celular" inputmode="tel" autocomplete="tel" required placeholder="11 2345 6789"><small class="muted">Poné el mismo teléfono con el que pedís, con característica: ahí te avisamos cuando esté listo.</small></label>
-      <label class="check"><input type="checkbox" name="promos" checked> Quiero recibir las ofertas de la semana por WhatsApp (me puedo dar de baja cuando quiera).</label>
+      <label class="check"><input type="checkbox" name="promos"> Quiero recibir las ofertas de la semana por WhatsApp (me puedo dar de baja cuando quiera).</label>
       <p class="sin-pedidos" id="sinPedidos" role="status" hidden><b id="sinPedidosTexto"></b> <a href="tienda.html?hora=11:40&amp;dia=1">Demo: probar con el súper abierto</a></p>
+      <div class="calcular"><button class="btn btn-primario" id="calcular" type="button">Calcular el total</button><div class="total" id="total" role="status" hidden></div></div>
       <a class="btn btn-wa enviar" id="enviar" href="#" target="_blank" rel="noopener" aria-disabled="true">Enviar pedido por WhatsApp</a>
       <p class="muted chico" id="falta" role="status"></p>
     </form>
@@ -96,7 +98,7 @@
 </div>
 
 <button class="barra-pedido" id="abrirCarrito" type="button" hidden>
-  <span>Ver pedido · <b id="barraCant">0</b></span><b id="barraTotal">$ 0</b>
+  <span>Ver pedido · <b id="barraCant">0</b></span><b id="barraBonus"></b>
 </button>
 
 <div class="hoja-sug" id="hojaSug" role="dialog" aria-modal="false" aria-labelledby="sugTitulo" hidden>

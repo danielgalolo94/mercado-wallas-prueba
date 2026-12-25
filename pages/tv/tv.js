@@ -15,14 +15,34 @@ let i = 0;
 let timer;
 let huella = '';
 let auto = false;
+let segundos = 8;
 
 const qr = () => '<img class="qr-img" src="img/qr-tienda.svg" alt="Código QR para abrir la tienda" width="300" height="300">';
+
+const cartel = () => `<div class="cartel">${qr()}<div><h2>Pedí desde<br>la playa.</h2><p>Escaneá, elegí a qué hora pasás y retiralo armado, sin hacer fila.</p></div></div>`;
+
+// Cada diapositiva programa la siguiente; el video pasa cuando termina, con un tope por si se traba.
+const VIDEO_TOPE = 60;
+function programar() {
+  clearTimeout(timer);
+  const video = diapos[i % diapos.length].tipo === 'video';
+  if (video && diapos.length === 1) return;
+  timer = setTimeout(avanzar, (video ? VIDEO_TOPE : segundos) * 1000);
+}
+function avanzar() { i = (i + 1) % diapos.length; render(); programar(); }
 
 function render() {
   const d = diapos[i % diapos.length];
   const esc_ = document.getElementById('escena');
-  if (d.tipo === 'whatsapp') {
-    esc_.innerHTML = `<div class="cartel">${qr()}<div><h2>Pedí desde<br>la playa.</h2><p>Escaneá, elegí a qué hora pasás y retiralo armado, sin hacer fila.</p><small>QR de ejemplo</small></div></div>`;
+  document.body.classList.toggle('con-video', d.tipo === 'video');
+  if (d.tipo === 'video') {
+    esc_.innerHTML = '<video class="video-tv" src="video/como-comprar.mp4" muted autoplay playsinline></video>';
+    const v = esc_.firstChild;
+    v.addEventListener('ended', () => { if (diapos.length > 1) avanzar(); else { v.currentTime = 0; v.play(); } });
+    v.addEventListener('error', () => { esc_.innerHTML = cartel(); }); // si no carga, queda el cartel con el QR
+    v.play().catch(() => {});
+  } else if (d.tipo === 'whatsapp') {
+    esc_.innerHTML = cartel();
   } else if (d.tipo === 'vacia') {
     esc_.innerHTML = '<div class="vacia">Muy pronto, nuevas ofertas 🛒</div>';
   } else {
@@ -50,9 +70,9 @@ function cargar() {
   huella = h;
   diapos = nuevas;
   if (i >= diapos.length) i = 0;
+  segundos = cfg.segundos || 8;
   render();
-  clearInterval(timer);
-  timer = setInterval(() => { i = (i + 1) % diapos.length; render(); }, (cfg.segundos || 8) * 1000);
+  programar();
 }
 
 const reloj = () => { document.getElementById('reloj').textContent = new Date().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' }); };

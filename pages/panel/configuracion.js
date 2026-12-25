@@ -1,8 +1,9 @@
 // Configuración del comercio: WhatsApp de pedidos, reclamos, alias y descuento en efectivo.
 import { $, esc, toast } from '../../ui/dom.js';
 import { cambiar } from '../../ui/estado.js';
-import { validarConfig, cobro } from '../../lib/config.js';
-import { mensajePedido, pesos } from '../../lib/pedido.js';
+import { validarConfig, cobro, WA_DG } from '../../lib/config.js';
+import { mensajePedido, pesos, linkWhatsApp } from '../../lib/pedido.js';
+import { contactosParaOfertas } from '../../lib/medicion.js';
 import { textoHorario, HORARIO_WALLAS } from '../../lib/horario.js';
 
 const aHora = n => `${String(Math.floor(n)).padStart(2, '0')}:${String(Math.round(n % 1 * 60)).padStart(2, '0')}`;
@@ -11,7 +12,14 @@ const PARES = [['m1', 'm2'], ['t1', 't2'], ['d1', 'd2']];
 
 const CAMPOS = ['whatsapp', 'reclamos', 'alias', 'titular', 'descuentoEfectivo', 'horario'];
 
+function pintarCombo(e) {
+  const n = contactosParaOfertas(e.pedidos).length;
+  $('#comboClientes').textContent = n ? `Hoy tenés ${n} ${n === 1 ? 'cliente que aceptó' : 'clientes que aceptaron'} recibir ofertas.` : 'Se arma sola con los clientes que acepten recibir ofertas al hacer su pedido.';
+  $('#comboPedir').href = linkWhatsApp(WA_DG, 'Hola Daniel, quiero información del combo de información para Mercado Wallas.');
+}
+
 export function pintarConfiguracion(e, cat) {
+  pintarCombo(e);
   const f = $('#formConfig');
   if (f.contains(document.activeElement)) return; // no pisar lo que se está escribiendo
   for (const c of CAMPOS) f.elements[c].value = e.config[c] ?? '';
