@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mercado Wallas · Gestión comercial (mockup)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Permanent+Marker&display=swap">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/panel.css">
+</head>
+<body>
+<div class="aviso-demo">PROYECTO · datos de ejemplo · los cambios se ven en vivo en la tienda y en las TVs abiertas</div>
+<div class="app">
+  <nav class="menu" aria-label="Secciones del panel">
+    <a class="marca" href="index.html" aria-label="Volver a la portada de la demo"><img class="logo-img" src="img/logo-wallas.png" alt="Mercado Wallas"><span>Wallas<small>Gestión comercial</small></span></a>
+    <button type="button" data-sec="pedidos" aria-current="page"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg><span>Pedidos</span><b class="badge" id="badgeNuevos" hidden></b></button>
+    <button type="button" data-sec="productos"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/></svg><span>Productos</span></button>
+    <button type="button" data-sec="premios"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11h16v10H4zM3 7h18v4H3zM12 7v14"/><path d="M12 7c-5 0-5-5-2-5 2 0 2 5 2 5s0-5 2-5c3 0 3 5-2 5"/></svg><span>Premios</span></button>
+    <button type="button" data-sec="pantallas"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="1"/><path d="M8 21h8M12 17v4"/></svg><span>Pantallas</span></button>
+    <button type="button" data-sec="inteligencia"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19l5-6 4 3 7-9"/><path d="M15 7h5v5"/></svg><span>Inteligencia</span></button>
+    <button type="button" data-sec="redes"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></svg><span>Redes</span></button>
+    <button type="button" data-sec="ventas"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Ventas</span></button>
+    <button type="button" data-sec="configuracion"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg><span>Configuración</span></button>
+    <div class="menu-pie"><button class="btn-tema" id="tema" type="button"></button><button class="btn chico" id="reiniciar" type="button">Reiniciar demo</button></div>
+  </nav>
+
+  <main>
+    <!-- PEDIDOS -->
+    <section id="sec-pedidos">
+      <header class="tit"><h1>Pedidos de hoy</h1><p class="muted">Llegan por WhatsApp ya armados. Movelos de columna y avisale al cliente con un toque.</p></header>
+      <div class="kpis" id="kpis"></div>
+      <div class="tablero" id="tablero"></div>
+    </section>
+
+    <!-- PRODUCTOS -->
+    <section id="sec-productos" hidden>
+      <header class="tit"><h1>Productos</h1><p class="muted">Activá o desactivá lo que hay hoy y marcá ofertas. La tienda y las TVs se actualizan al instante.</p></header>
+      <div class="importar" id="importar">
+        <h2>Traer la lista de su sistema</h2>
+        <p class="muted">Se exporta la lista desde el sistema de caja (Excel guardado como CSV) y se sube acá: precios, stock, rubros e imágenes. En el proyecto esto corre solo, todas las noches.</p>
+        <div class="importar-acc">
+          <label class="btn">Elegir archivo<input type="file" id="impArchivo" accept=".csv,.txt" class="sr"></label>
+          <button class="btn btn-primario" type="button" id="impEjemplo">Probar con la lista de ejemplo</button>
+        </div>
+        <div id="impResultado" aria-live="polite"></div>
+      </div>
+      <div class="filtros">
+        <input id="buscarProd" type="search" placeholder="Buscar producto…" aria-label="Buscar producto">
+        <select id="filtroProd" aria-label="Filtrar">
+          <option value="">Todos</option><option value="activos">Activos</option><option value="inactivos">Desactivados</option><option value="ofertas">En oferta</option>
+        </select>
+      </div>
+      <div class="tabla-prod" id="tablaProd" role="list"></div>
+    </section>
+
+    <!-- PREMIOS POR COMPRA -->
+    <section id="sec-premios" hidden>
+      <header class="tit"><h1>Premios por compra</h1><p class="muted">Vos definís el monto, los productos y el descuento. La caja recalcula sola con cada producto. Acá: <b>caja de prueba con datos de ejemplo</b>.</p></header>
+      <div class="premios">
+        <div>
+          <h2>Tus promos</h2>
+          <div class="pr-lista" id="prLista"></div>
+          <button class="btn btn-primario" type="button" id="prNueva">Nueva promo</button>
+          <form id="formPremio" class="config-form pr-form tarjeta" novalidate hidden>
+            <label>Nombre<input name="nombre" autocomplete="off" placeholder="Compra de limpieza"><small class="error" id="err-pr-nombre" role="alert"></small></label>
+            <fieldset><legend>Cuánto tiene que gastar y qué descuento le das (100 % es gratis)</legend>
+              <div id="prEscalas"></div><button class="btn chico" type="button" id="prOtroMonto">Agregar otro monto</button>
+              <small class="error" id="err-pr-escalas" role="alert"></small></fieldset>
+            <fieldset><legend>Qué le regalás o descontás (primero lo que más margen deja)</legend>
+              <div class="redes-promos" id="prPool"></div><small class="error" id="err-pr-pool" role="alert"></small></fieldset>
+            <fieldset><legend>Tiene que llevar alguno de estos (sin marcar: cualquier compra)</legend>
+              <select id="prGrupo" aria-label="Marcar un grupo entero"></select>
+              <div class="redes-promos" id="prActivan"></div></fieldset>
+            <label>El monto se mide sobre<select name="medir"><option value="ticket">todo el ticket</option><option value="grupo">sólo los productos marcados</option></select></label>
+            <label>Unidades con descuento por ticket<input name="unidades" type="number" min="1" inputmode="numeric"><small class="error" id="err-pr-unidades" role="alert"></small></label>
+            <div class="pr-fechas"><label>Desde (opcional)<input name="desde" type="date"></label><label>Hasta (opcional)<input name="hasta" type="date"><small class="error" id="err-pr-hasta" role="alert"></small></label></div>
+            <div class="redes-acc"><button class="btn btn-primario" type="submit">Guardar promo</button><button class="btn" type="button" id="prCancelar">Cancelar</button><button class="btn" type="button" id="prBorrar">Borrar</button></div>
+          </form>
+        </div>
+        <div class="pr-caja tarjeta">
+          <h2>Caja de prueba</h2>
+          <div class="redes-acc"><button class="btn chico" type="button" data-pr-ejemplo="limpieza">Ejemplo limpieza</button><button class="btn chico" type="button" data-pr-ejemplo="desayuno">Ejemplo desayuno</button><button class="btn chico" type="button" data-pr-ejemplo="">Vaciar</button></div>
+          <div class="pr-agregar"><select id="prProducto" aria-label="Producto"></select><button class="btn" type="button" id="prAgregar">Agregar</button></div>
+          <ul class="pr-ticket" id="prTicket"></ul>
+          <p class="pr-total"><span>Total</span><b id="prTotal" aria-live="polite"></b></p>
+          <p class="pr-aviso" id="prAviso" aria-live="polite"></p>
+          <p class="muted chico" id="prGanancia"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANTALLAS -->
+    <!-- REDES (gestor de CM) -->
+    <section id="sec-ventas" hidden>
+      <header class="tit"><h1>Ventas</h1><p class="muted">Cuánto vendés y ganás, qué sale y cuándo, y el pedido sugerido a cada proveedor. En el proyecto se alimenta con las ventas de su sistema de caja. Acá: <b>datos de ejemplo</b> de dos semanas de enero.</p></header>
+      <h2>Hoy <span class="muted chico">(sábado de ejemplo)</span></h2>
+      <div class="kpis" id="vtHoy"></div>
+      <h3 class="vt-sub">Venta por hora · el corte de 14 a 17 es el horario real</h3>
+      <div id="vtHoras"></div>
+      <h3 class="vt-sub">Últimos 14 días</h3>
+      <div id="vtDias"></div>
+      <h2>Qué se vende <select id="vtOrden" aria-label="Ordenar por"><option value="unidades">por unidades</option><option value="pesos">por pesos</option><option value="ganancia">por ganancia</option></select></h2>
+      <p class="muted chico">Tocá un rubro para ver lo vendido por producto.</p>
+      <div class="vt-rubros" id="vtRubros"></div>
+      <p class="muted chico" id="vtQuietos"></p>
+      <h2>Head to head <span class="muted chico">(dos períodos lado a lado)</span></h2>
+      <div class="h2h-ctl">
+        <label>Comparar <select id="h2hTipo"><option value="dia">días</option><option value="mes" selected>meses</option><option value="anio">años</option></select></label>
+        <label>A <input id="h2hA"></label><label>contra B <input id="h2hB"></label>
+      </div>
+      <div class="vt-fin" id="h2hTabla"></div>
+      <h2>Financiero <span class="muted chico">(costos de ejemplo por rubro)</span></h2>
+      <div class="vt-fin" id="vtFinanciero"></div>
+      <h2>Stock y pedido a proveedores <span class="muted chico">(vos revisás y mandás: nada sale solo)</span></h2>
+      <div class="vt-pedido" id="vtPedido"></div>
+    </section>
+    <section id="sec-redes" hidden>
+      <header class="tit"><h1>Redes</h1><p class="muted">Elegí las promos, el asistente arma la pieza y el texto, y queda en la cola para aprobar. En el proyecto, lo aprobado lo publica el agente en Instagram y Facebook a la hora elegida. En esta demo no se publica nada.</p></header>
+      <div class="redes">
+        <form class="redes-armar" id="formRedes">
+          <fieldset><legend>Promos de la pieza (hasta 4)</legend><div id="redesPromos" class="redes-promos"></div></fieldset>
+          <fieldset><legend>Formato</legend>
+            <div class="seg" id="redesFormato">
+              <label><input type="radio" name="formato" value="portada" checked><span>Portada con movimiento</span></label>
+              <label><input type="radio" name="formato" value="historia"><span>Historia</span></label>
+              <label><input type="radio" name="formato" value="post"><span>Post</span></label>
+            </div>
+          </fieldset>
+          <fieldset><legend>Dónde</legend>
+            <div class="seg"><label><input type="checkbox" name="red" value="instagram" checked><span>Instagram</span></label><label><input type="checkbox" name="red" value="facebook" checked><span>Facebook</span></label></div>
+          </fieldset>
+          <label>Texto de la publicación<textarea id="redesTexto" rows="9"></textarea></label>
+          <small class="error" id="redesError" role="alert"></small>
+          <div class="redes-acc">
+            <button class="btn btn-primario" type="submit">Mandar a la cola</button>
+            <button class="btn" type="button" id="redesBajar">Bajar imagen</button>
+            <button class="btn" type="button" id="redesVideo">Bajar video</button>
+            <button class="btn" type="button" id="redesCopiar">Copiar texto</button>
+          </div>
+        </form>
+        <figure class="redes-vista"><div class="marco" id="redesMarco"><canvas id="redesCanvas" width="1080" height="1920" aria-label="Vista previa de la pieza"></canvas></div><figcaption class="muted" id="redesMedida"></figcaption></figure>
+        <div class="redes-cola">
+          <h2>Cuándo publicar</h2>
+          <ul class="redes-horas" id="redesHoras"></ul>
+          <h2>Cola de publicaciones</h2>
+          <ol class="redes-lista" id="redesCola"></ol>
+        </div>
+      </div>
+    </section>
+
+    <section id="sec-pantallas" hidden>
+      <header class="tit"><h1>Pantallas del local <span class="pill">opcional</span></h1><p class="muted">Hoy el local no tiene TVs: esto muestra cómo funcionaría si suman una o dos. Cada TV (smart o con un stick) abre el enlace de su pantalla y lo que cambies acá se ve en vivo.</p></header>
+      <div class="pantallas" id="pantallas"></div>
+    </section>
+
+    <!-- INTELIGENCIA -->
+    <section id="sec-inteligencia" hidden>
+      <header class="tit"><h1>Cómo compran tus clientes</h1><p class="muted" id="baseIA"></p></header>
+      <h2>💰 Rentabilidad: qué sugerir</h2>
+      <div class="tarjeta rent">
+        <div class="control"><span>Más ventas</span><input type="range" id="equilibrio" min="0" max="100" step="10" aria-label="Equilibrio entre ventas y ganancia"><span>Más ganancia</span></div>
+        <p class="muted chico" id="equilibrioTxt"></p>
+        <div class="resumen" id="rentResumen"></div>
+        <div class="tabla-scroll"><table class="tabla-rent"><thead><tr><th>Producto</th><th class="n">Deja</th><th class="n">Mostrado</th><th class="n">Aceptado</th><th class="n">Ganancia extra</th><th></th></tr></thead><tbody id="rentTabla"></tbody></table></div>
+        <div class="acciones"><button class="btn btn-primario chico" type="button" id="simular">Simular 200 clientes</button> <span class="muted chico">Sólo para la demo: ver cómo aprende.</span></div>
+      </div>
+      <h2>💡 Ideas del agente <span class="muted chico">(vos aprobás; nada cambia solo)</span></h2>
+      <div class="ideas" id="ideas"></div>
+      <h2>🔗 Qué se lleva junto</h2>
+      <p class="muted chico">«De cada 10 que llevan A, cuántos llevan B», y cuánto más que un cliente cualquiera (×).</p>
+      <div class="tabla-reglas" id="reglas"></div>
+      <h2>🛒 Misiones de compra</h2>
+      <div class="misiones" id="misiones"></div>
+    </section>
+    <p class="pie-dg">Hecho por <b>DG Soluciones IT</b> · mockup para Mercado Wallas</p>
+    <!-- CONFIGURACIÓN -->
+    <section id="sec-configuracion" hidden>
+      <header class="tit"><h1>Configuración</h1><p class="muted">Los datos que ve el cliente al pedir. Datos de ejemplo hasta cargar los del local.</p></header>
+      <div class="config">
+        <form id="formConfig" class="config-form" novalidate>
+          <h2>Contacto</h2>
+          <label>WhatsApp que recibe los pedidos<input name="whatsapp" inputmode="tel" autocomplete="off" aria-describedby="err-whatsapp"><small class="error" id="err-whatsapp" role="alert"></small></label>
+          <label>Teléfono para reclamos<input name="reclamos" inputmode="tel" autocomplete="off" aria-describedby="err-reclamos"><small class="muted">Sale en la tienda y en el aviso de "pedido listo".</small><small class="error" id="err-reclamos" role="alert"></small></label>
+          <fieldset class="turnos"><legend>Horario de atención (las franjas de retiro salen de acá)</legend>
+            <div class="turno"><span>Lun. a sáb., mañana</span><input type="time" name="m1" aria-label="Mañana, abre"><input type="time" name="m2" aria-label="Mañana, cierra"></div>
+            <div class="turno"><span>Lun. a sáb., tarde</span><input type="time" name="t1" aria-label="Tarde, abre"><input type="time" name="t2" aria-label="Tarde, cierra"></div>
+            <div class="turno"><span>Domingo</span><input type="time" name="d1" aria-label="Domingo, abre"><input type="time" name="d2" aria-label="Domingo, cierra"></div>
+            <small class="muted" id="horarioTexto"></small><small class="error" id="err-turnos" role="alert"></small>
+          </fieldset>
+          <input type="hidden" name="horario">
+          <h2>Cobro</h2>
+          <label>Descuento pagando en efectivo (%)<input name="descuentoEfectivo" type="number" min="0" max="30" step="1" inputmode="numeric" aria-describedby="err-descuentoEfectivo ejemploDescuento"><small class="muted" id="ejemploDescuento"></small><small class="error" id="err-descuentoEfectivo" role="alert"></small></label>
+          <label>Alias para transferencias<input name="alias" autocomplete="off" spellcheck="false" aria-describedby="err-alias"><small class="error" id="err-alias" role="alert"></small></label>
+          <label>Titular de la cuenta<input name="titular" autocomplete="off"></label>
+          <button class="btn btn-primario" type="submit">Guardar configuración</button>
+        </form>
+        <div class="config-vista">
+          <h2>Así le llega el pedido</h2>
+          <p class="muted chico">Pagando en efectivo</p>
+          <pre class="burbuja-wa" id="vistaEfectivo"></pre>
+          <p class="muted chico">Pagando por transferencia</p>
+          <pre class="burbuja-wa" id="vistaTransf"></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+<script src="img/productos/lista.js"></script>
+<script type="module" src="pages/panel/panel.js"></script>
+</body>
+</html>

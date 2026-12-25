@@ -1,0 +1,35 @@
+body{background:var(--fondo)}
+.qr-cab{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;max-width:1300px;margin:0 auto;padding:28px 20px 8px}
+.qr-cab h1{margin:0;font-size:clamp(36px,5vw,60px);font-weight:900;font-stretch:66%;line-height:1}
+.qr-cab p{margin:8px 0 0;font-size:17px;max-width:60ch}
+.qr-acc{display:flex;gap:10px;align-items:center}
+.qr-acc .btn-tema{color:var(--txt);border-color:var(--linea)}
+.piezas{max-width:1300px;margin:0 auto;padding:24px 20px;display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:28px;align-items:start}
+.pieza{margin:0;display:flex;flex-direction:column;gap:10px}
+.pieza figcaption{font-size:14px;color:var(--txt-2)}
+.pieza article{color:#0D1F3C}
+/* A4: campo azul, ticket blanco */
+.cartel-a4{aspect-ratio:210/297;background:#0B4CA3;padding:7%;display:flex;flex-direction:column;align-items:center;text-align:center;color:#fff!important;gap:3%}
+.cartel-a4 .c-logo{width:22%;height:auto;outline:3px solid #fff}
+.cartel-a4 h2{margin:0;font-size:clamp(40px,5.4vw,74px);font-weight:900;font-stretch:64%;line-height:.92}
+.c-bajada{margin:0;font-size:clamp(15px,1.4vw,19px);max-width:26ch}
+.c-qr{width:58%;height:auto;background:#fff;padding:3%}
+.c-horario{margin:0;font-size:clamp(13px,1.1vw,15px);font-weight:600;background:#FFE600;color:#1A1A1A;padding:6px 10px}
+.c-dir{margin:auto 0 0;font-size:14px}
+/* Playa: cartulina amarilla */
+.cartel-playa{aspect-ratio:10/15;background:#FFE600;padding:9% 8%;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4%;transform:rotate(-1.2deg)}
+.cp-mano{margin:0;font-family:var(--f-mano);color:#D7141A;font-size:clamp(26px,2.6vw,36px)}
+.cartel-playa > img{width:62%;height:auto;background:#fff;padding:3%}
+.cartel-playa h2{margin:0;font-size:clamp(24px,2.4vw,32px);font-weight:900;font-stretch:68%;line-height:1}
+.cartel-playa p{margin:0;font-size:15px}
+.cp-pie{margin-top:auto!important;display:flex;align-items:center;gap:8px;font-size:13px!important;font-weight:600}
+/* Alquiler: tarjeta blanca apaisada */
+.cartel-alquiler{aspect-ratio:15/10;background:#fff;padding:7%;display:flex;flex-direction:column;gap:5%;border-top:10px solid #0B4CA3}
+.cartel-alquiler h2{margin:0;font-size:clamp(26px,2.6vw,36px);font-weight:900;font-stretch:66%;line-height:1;color:#0B4CA3}
+.cartel-alquiler p{margin:0;font-size:14px}
+.ca-fila{display:flex;gap:6%;align-items:center}
+.ca-fila img{width:34%;height:auto}
+.ca-pie{margin-top:auto!important;font-size:12.5px!important;color:#4A5A70}
+@media (max-width:980px){.piezas{grid-template-columns:1fr 1fr}.pieza:first-child{grid-row:span 2}}
+@media (max-width:640px){.piezas{grid-template-columns:minmax(0,1fr)}.pieza:first-child{grid-row:auto}}
+@media print{.aviso-demo,.qr-cab .qr-acc,.pie-dg{display:none}body{background:#fff}.piezas{grid-template-columns:1fr}.pieza{break-inside:avoid}.cartel-playa{transform:none}}

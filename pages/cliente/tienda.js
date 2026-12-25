@@ -1,0 +1,202 @@
+// Tienda del cliente: catálogo, ofertas, carrito, sugerencias y envío por WhatsApp.
+import { $, esc, ahora, toast } from '../../ui/dom.js';
+import { iniciarTema } from '../../ui/tema.js';
+import { leer, cambiar, catalogo, porId, escuchar, WA_COMERCIO } from '../../ui/estado.js';
+import { CATEGORIAS, KITS } from '../../lib/demo-datos.js';
+import { visibles, ofertas } from '../../lib/catalogo.js';
+import { cobro } from '../../lib/config.js';
+import { franjasDelDia, HORARIO_WALLAS } from '../../lib/horario.js';
+import { totales, pesos, precioFinal, mensajePedido, mensajeListo, faltaParaEnviar, linkWhatsApp, franjasRetiro, agregarKit } from '../../lib/pedido.js';
+import { tarjeta, control } from './tarjeta.js';
+import { mostrarSugerencias, olvidos, miniTarjeta, aceptada } from './sugerencias.js';
+import { foto } from '../../ui/foto.js';
+
+iniciarTema($('#tema'));
+
+let cat = catalogo();
+let mapa = porId(cat);
+let categoria = '';
+let carrito = JSON.parse(localStorage.getItem('wallace-carrito') || '[]');
+
+const NOMBRES_FALTA = { productos: 'elegí productos', nombre: 'tu nombre', celular: 'tu celular', direccion: 'la dirección' };
+const cantDe = id => carrito.find(l => l.id === id)?.cant || 0;
+const lineasValidas = () => carrito.filter(l => mapa[l.id]?.activo);
+const guardarCarrito = () => localStorage.setItem('wallace-carrito', JSON.stringify(carrito));
+
+function sumar(id, delta) {
+  const antes = cantDe(id);
+  const l = carrito.find(x => x.id === id);
+  if (l) l.cant += delta; else if (delta > 0) carrito.push({ id, cant: delta });
+  carrito = carrito.filter(x => x.cant > 0);
+  guardarCarrito();
+  pintar();
+  if (antes === 0 && delta > 0) mostrarSugerencias(id, carrito.map(x => x.id), mapa);
+}
+
+function pintarKits() {
+  $('#kits').innerHTML = KITS.map(k => {
+    const ids = k.ids.filter(id => mapa[id]?.activo);
+    const total = ids.reduce((s, id) => s + precioFinal(mapa[id]), 0);
+    return `<button class="kit" type="button" data-kit="${k.id}"><span class="kit-em" aria-hidden="true">${k.emoji}</span><b>${esc(k.titulo)}</b><span>${esc(k.detalle)} · ${ids.length} productos</span><span class="kit-precio">${pesos(total)}</span></button>`;
+  }).join('');
+}
+
+function pintarCatalogo() {
+  pintarKits();
+  const q = $('#buscar').value.trim().toLowerCase();
+  const ofs = ofertas(cat);
+  $('#ofertas').innerHTML = ofs.map(p => tarjeta(p, cantDe(p.id))).join('');
+  $('#cuantasOfertas').textContent = `${ofs.length} productos`;
+  $('#pmPromos').innerHTML = ofs.slice(0, 3).map((p, i) => `<li style="--i:${i}"><span>${esc(p.nombre)}</span><b>${pesos(p.oferta.precio)}</b><small>antes ${pesos(p.precio)}</small></li>`).join('');
+  $('#chips').innerHTML = ['', ...CATEGORIAS].map(c => `<button class="chip" type="button" data-cat="${c}" aria-pressed="${c === categoria}">${c || 'Todo'}</button>`).join('');
+  const lista = visibles(cat).filter(p => (!categoria || p.cat === categoria) && (!q || p.nombre.toLowerCase().includes(q)));
+  $('#grilla').innerHTML = lista.map(p => tarjeta(p, cantDe(p.id))).join('');
+  $('#sinResultados').hidden = lista.length > 0;
+}
+
+function datosForm() {
+  const f = new FormData($('#datos'));
+  const fr = $('#franja');
+  return { lineas: lineasValidas(), franja: fr.selectedOptions[0]?.textContent || '', entrega: f.get('entrega'), direccion: f.get('direccion'), reemplazo: f.get('reemplazo'), pago: f.get('pago'), nombre: f.get('nombre'), celular: f.get('celular') };
+}
+
+function pintarCarrito() {
+  const t = totales(lineasValidas(), mapa);
+  $('#lineas').innerHTML = carrito.length ? carrito.map(l => {
+    const p = mapa[l.id];
+    if (!p) return '';
+    return `<div class="linea">${foto(p, 'em')}<div class="info"><b>${esc(p.nombre)}</b>${p.activo ? pesos(precioFinal(p) * l.cant) : '<span class="tag-oferta">Sin stock hoy</span>'}</div>${control(p, l.cant)}</div>`;
+  }).join('') : '<p class="muted vacio">Todavía no agregaste nada. Mirá las ofertas 👆</p>';
+  const cfg = leer().config;
+  const c = cobro(t.total, datosForm().pago, cfg.descuentoEfectivo);
+  $('#total').innerHTML = `<span>Total${t.ahorro > 0 ? `<small>Ahorrás ${pesos(t.ahorro)} en ofertas</small>` : ''}${c.descuento ? `<small>Pagando en efectivo: −${pesos(c.descuento)} (${cfg.descuentoEfectivo} %)</small>` : ''}</span><span>${pesos(c.total)}</span>`;
+  const ol = carrito.length ? olvidos(carrito.map(x => x.id), mapa) : [];
+  $('#olvido').hidden = !ol.length;
+  $('#olvidoLista').innerHTML = ol.map(s => miniTarjeta(s, mapa[s.id])).join('');
+  $('#abrirCarrito').hidden = !carrito.length;
+  $('#barraCant').textContent = t.unidades;
+  $('#barraTotal').textContent = pesos(t.total);
+  actualizarEnvio();
+}
+
+function actualizarEnvio() {
+  const d = datosForm();
+  $('#campoDir').hidden = d.entrega !== 'envio';
+  $('#campoFranja').hidden = d.entrega !== 'retiro';
+  const falta = faltaParaEnviar(d);
+  const btn = $('#enviar');
+  btn.setAttribute('aria-disabled', String(falta.length > 0));
+  const cfg = leer().config;
+  btn.href = falta.length ? '#' : linkWhatsApp(cfg.whatsapp || WA_COMERCIO, mensajePedido({ ...d, numero: leer().proximo }, mapa, cfg));
+  $('#aliasInfo').hidden = d.pago !== 'transferencia' || !cfg.alias;
+  $('#aliasInfo').textContent = cfg.alias ? `Alias para transferir: ${cfg.alias}${cfg.titular ? ' · ' + cfg.titular : ''}. Lo vas a tener también en el mensaje.` : '';
+  $('#falta').textContent = falta.length ? 'Para enviar falta: ' + falta.map(x => NOMBRES_FALTA[x]).join(', ') + '.' : 'Se abre WhatsApp con el pedido armado: sólo tocás enviar.';
+}
+
+function pintar() { pintarCatalogo(); pintarCarrito(); }
+
+// Eventos
+document.addEventListener('click', ev => {
+  const b = ev.target.closest('[data-accion]');
+  if (b && b.dataset.sugerido) aceptada(b.dataset.id);
+  if (b) sumar(b.dataset.id, b.dataset.accion === 'mas' ? 1 : -1);
+  const k = ev.target.closest('[data-kit]');
+  if (k) {
+    const kit = KITS.find(x => x.id === k.dataset.kit);
+    const antes = carrito.length;
+    carrito = agregarKit(carrito, kit.ids, id => mapa[id]?.activo);
+    guardarCarrito(); pintar();
+    toast(`Sumamos ${carrito.length - antes} productos. Podés quitar lo que no quieras.`);
+  }
+  const c = ev.target.closest('[data-cat]');
+  if (c) { categoria = c.dataset.cat; pintarCatalogo(); }
+});
+$('#buscar').addEventListener('input', pintarCatalogo);
+$('#datos').addEventListener('input', actualizarEnvio);
+$('#datos').addEventListener('change', pintarCarrito);
+$('#cerrarSug').addEventListener('click', () => { $('#hojaSug').hidden = true; });
+// La hoja de sugerencias no estorba: se va sola si el cliente sigue bajando o toca afuera.
+let scrollAlMostrar = 0;
+new MutationObserver(() => { if (!$('#hojaSug').hidden) scrollAlMostrar = scrollY; }).observe($('#hojaSug'), { attributes: true, attributeFilter: ['hidden'] });
+addEventListener('scroll', () => { if (!$('#hojaSug').hidden && Math.abs(scrollY - scrollAlMostrar) > 250) $('#hojaSug').hidden = true; }, { passive: true });
+document.addEventListener('pointerdown', ev => {
+  if (!$('#hojaSug').hidden && !ev.target.closest('#hojaSug, [data-accion]')) $('#hojaSug').hidden = true;
+});
+$('#abrirCarrito').addEventListener('click', () => { $('#carrito').classList.add('abierto'); $('#hojaSug').hidden = true; $('#cerrarCarrito').focus(); });
+$('#cerrarCarrito').addEventListener('click', () => { $('#carrito').classList.remove('abierto'); $('#abrirCarrito').focus(); });
+addEventListener('keydown', ev => { if (ev.key === 'Escape') { $('#carrito').classList.remove('abierto'); $('#hojaSug').hidden = true; } });
+
+$('#enviar').addEventListener('click', ev => {
+  const d = datosForm();
+  if (faltaParaEnviar(d).length) { ev.preventDefault(); return; }
+  let numero;
+  cambiar(e => { numero = e.proximo++; e.pedidos.unshift({ ...d, numero, estado: 'nuevo', hora: ahora() }); });
+  localStorage.setItem('wallace-ultimo', JSON.stringify(carrito));
+  $('#burbujaListo').textContent = mensajeListo({ ...d, numero }, leer().config);
+  $('#codigoRetiro').innerHTML = d.entrega === 'retiro' ? `<span>Tu número de retiro</span><b>#${numero}</b><small>${esc(d.franja)}</small>` : `<span>Pedido</span><b>#${numero}</b><small>Te avisamos cuando sale</small>`;
+  $('#datos').hidden = true;
+  $('#enviado').hidden = false;
+  // En el mockup no hace falta abrir WhatsApp de verdad.
+  if (new URLSearchParams(location.search).has('sinwa')) ev.preventDefault();
+});
+$('#nuevo').addEventListener('click', () => {
+  carrito = []; guardarCarrito();
+  $('#datos').hidden = false; $('#enviado').hidden = true;
+  pintar(); revisarRepetir();
+});
+
+function revisarRepetir() {
+  const ultimo = JSON.parse(localStorage.getItem('wallace-ultimo') || 'null');
+  $('#repetir').hidden = !(ultimo && ultimo.length);
+}
+$('#repetir').addEventListener('click', () => {
+  const ultimo = JSON.parse(localStorage.getItem('wallace-ultimo') || '[]');
+  for (const l of ultimo) if (mapa[l.id]?.activo && !cantDe(l.id)) carrito.push({ ...l });
+  guardarCarrito(); pintar(); toast('Cargamos tu último pedido');
+});
+
+// Cambios en vivo desde el panel (activar/desactivar, ofertas)
+escuchar(() => { cat = catalogo(); mapa = porId(cat); pintarFranjas(); pintar(); pintarContacto(); });
+
+function pintarContacto() {
+  const cfg = leer().config;
+  $('#efectivoLabel').textContent = cfg.descuentoEfectivo ? `Efectivo (${cfg.descuentoEfectivo} % menos)` : 'Efectivo';
+  $('#contacto').innerHTML = [cfg.horario && esc(cfg.horario), cfg.reclamos && `Reclamos: <a href="tel:${esc(cfg.reclamos.replace(/[^\d+]/g, ''))}">${esc(cfg.reclamos)}</a>`].filter(Boolean).join('<br>');
+}
+pintarContacto();
+
+// Hora simulada para la demo y el video: tienda.html?hora=11:40 (y &dia=3 para domingo)
+function ahoraDemo() {
+  const q = new URLSearchParams(location.search), d = new Date();
+  if (q.get('dia')) { const dia = Number(q.get('dia')); d.setDate(d.getDate() + ((dia - d.getDay() + 7) % 7)); }
+  if (q.get('hora')) { const [h, m] = q.get('hora').split(':').map(Number); d.setHours(h, m || 0, 0, 0); }
+  return d;
+}
+function pintarFranjas() {
+  const turnos = leer().config.turnos || HORARIO_WALLAS;
+  const sel = $('#franja'), previa = sel.value;
+  sel.innerHTML = franjasDelDia(ahoraDemo(), turnos).map(f => `<option value="${f.id}">${f.texto}</option>`).join('');
+  if ([...sel.options].some(o => o.value === previa)) sel.value = previa;
+  const corte = (turnos.semana || []).length > 1 ? `De ${turnos.semana[0][1]} a ${turnos.semana[1][0]} h el súper cierra: elegí antes o después.` : '';
+  $('#franjaNota').textContent = ['De vuelta de la playa: lo tenemos armado y te avisamos.', corte].filter(Boolean).join(' ');
+}
+pintarFranjas();
+revisarRepetir();
+pintar();
+
+// Portada: mientras bajás, la foto se acerca y las promos entran. Sólo transform (no mueve el layout).
+(function portadaQueSeMueve() {
+  const sec = $('#portadaMov');
+  if (!sec) return;
+  const alto = () => document.documentElement.style.setProperty('--cab-h', getComputedStyle($('.cab')).position === 'sticky' ? $('.cab').offsetHeight + 'px' : '0px');
+  alto(); addEventListener('resize', alto);
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  let pedido = false;
+  const mover = () => {
+    pedido = false;
+    const r = sec.getBoundingClientRect(), recorrido = Math.max(1, r.height - innerHeight * 0.6);
+    sec.style.setProperty('--p', Math.min(1, Math.max(0, -r.top / recorrido)).toFixed(3));
+  };
+  addEventListener('scroll', () => { if (!pedido) { pedido = true; requestAnimationFrame(mover); } }, { passive: true });
+  mover();
+})();

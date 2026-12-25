@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mercado Wallas · Pedí desde la playa (proyecto de DG Soluciones IT)</title>
+<meta name="description" content="Proyecto para Mercado Wallas, Villa Gesell: pedidos por WhatsApp desde la playa y retiro sin fila.">
+<meta name="theme-color" content="#0B4CA3">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Permanent+Marker&display=swap">
+<link rel="stylesheet" href="css/portada.css">
+<script>document.documentElement.dataset.tema = localStorage.getItem('wallace-tema') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'oscuro' : 'claro');</script>
+</head>
+<body>
+<header class="barra">
+  <a class="barra-marca" href="#arriba"><img src="img/logo-wallas.png" width="44" height="44" alt="Mercado Wallas"><span>Mercado Wallas</span></a>
+  <nav class="barra-links" aria-label="Secciones">
+    <a href="#recorrido">Cómo funciona</a><a href="#asistente">El asistente</a><a href="#etapas">Etapas</a>
+  </nav>
+  <div class="barra-acciones">
+    <button class="tema" id="tema" type="button" aria-label="Cambiar a modo oscuro"></button>
+    <a class="boton" href="tienda.html">Probar la tienda</a>
+  </div>
+</header>
+
+<main class="hoja" id="arriba">
+  <!-- Hero: el ticket del pedido -->
+  <section class="campo">
+    <article class="ticket" aria-labelledby="titulo">
+      <p class="ticket-cab">Mercado Wallas · Av. 3 y Paseo 144 · Villa Gesell</p>
+      <h1 id="titulo">Pedí desde<br>la playa.</h1>
+      <p class="ticket-bajada">Elegís a qué hora pasás y lo retirás armado, sin hacer fila. Un proyecto de DG Soluciones IT para que en enero nadie pierda la tarde en el súper.</p>
+      <div class="ticket-corte" aria-hidden="true"></div>
+
+      <form class="armar" id="armar" aria-labelledby="t-armar">
+        <h2 id="t-armar" class="armar-tit">Armá un pedido de prueba</h2>
+        <fieldset class="kits"><legend class="sr">Elegí un pedido armado</legend><div id="kitsPortada"></div></fieldset>
+        <label class="franja">¿A qué hora pasás?<select id="franjaPortada"></select></label>
+      </form>
+      <div class="comanda" id="comanda" aria-live="polite">
+        <noscript><p>Con JavaScript activo, acá se arma el ticket con los productos, el total y el número de retiro.</p></noscript>
+      </div>
+      <a class="boton boton-ancho" href="tienda.html">Abrir la tienda completa</a>
+    </article>
+  </section>
+
+  <!-- Lo que sale del sistema -->
+  <section class="salida" aria-labelledby="t-salida">
+    <img class="salida-foto" src="img/gesell/villa-gesell-playa-01.jpg" width="1920" height="1280" alt="Playa de Villa Gesell en verano, con carpas y sombrillas frente a los edificios" loading="lazy">
+    <div class="salida-texto">
+      <h2 id="t-salida">Lo que sale del sistema</h2>
+      <p>No es una app más para instalar. Es el WhatsApp del súper con el pedido ya escrito: productos, total, horario y cómo paga.</p>
+      <p>Y cuando está listo, el aviso llega solo. Estos son los mensajes de verdad que arma el sistema.</p>
+    </div>
+    <div class="tiras" id="tiras"></div>
+  </section>
+
+  <!-- De la sombrilla al mostrador -->
+  <section class="recorrido" id="recorrido" aria-labelledby="t-recorrido">
+    <div class="recorrido-cab">
+      <h2 id="t-recorrido">De la sombrilla al mostrador</h2>
+      <div class="recorrido-flechas"><button type="button" id="atras" aria-label="Momento anterior">←</button><button type="button" id="adelante" aria-label="Momento siguiente">→</button></div>
+    </div>
+    <div class="avance" aria-hidden="true"><i id="avance"></i></div>
+    <ol class="momentos" id="momentos">
+      <li style="--aire:96px"><b>A las 11:40, en la sombrilla</b><p>Escanea el QR del súper o abre el enlace que le pasaron en el alquiler.</p><img src="img/gesell/villa-gesell-playa-03.jpg" width="800" height="1000" alt="Orilla de Villa Gesell con los edificios de la costa" loading="lazy"></li>
+      <li style="--aire:40px"><b>Arma el pedido</b><p>Ofertas, buscador y los pedidos armados para las vacaciones. Si lleva leche, le ofrece el desayuno.</p><img src="img/capturas/tienda.jpg" width="800" height="1000" alt="La tienda en el celular, con las ofertas como carteles" loading="lazy"></li>
+      <li style="--aire:128px"><b>Llega por WhatsApp</b><p>Al número del súper, con número de pedido, total, horario y forma de pago.</p><img src="img/capturas/config.jpg" width="800" height="1000" alt="Vista previa del mensaje de WhatsApp en el panel" loading="lazy"></li>
+      <li style="--aire:64px"><b>Lo arman en el local</b><p>Lo pasan a "Armando". Si falta algo, ya saben si reemplazar, avisar o no.</p><img src="img/productos/huevos.webp" width="800" height="1000" alt="Maple de huevos sobre el mostrador (imagen ilustrativa)" loading="lazy"></li>
+      <li style="--aire:112px"><b>A las 18:10, el aviso</b><p>"Tu pedido está listo." Con un toque desde el panel.</p><img src="img/capturas/pedidos.jpg" width="800" height="1000" alt="Panel de pedidos con las columnas Nuevos, Armando y Listos" loading="lazy"></li>
+      <li style="--aire:48px"><b>Pasa de vuelta y se va</b><p>Dice su número, paga y sigue. Sin fila, sin carrito, sin perder la tarde.</p><img src="img/gesell/gesell-edificios-rambla-y-playas.jpg" width="800" height="1000" alt="La rambla de Villa Gesell, camino de la playa al centro" loading="lazy"></li>
+    </ol>
+  </section>
+
+  <!-- El asistente -->
+  <section class="asistente" id="asistente" aria-labelledby="t-asistente">
+    <h2 id="t-asistente">Un asistente que vende lo que más deja</h2>
+    <div class="pliegos">
+      <article class="pliego p1"><h3>Sugiere lo que falta</h3><p>Aprende de los pedidos qué se compra junto. Si alguien lleva leche, le ofrece café, medialunas y manteca, no cualquier cosa.</p><img src="img/productos/medialunas.webp" width="900" height="900" alt="Medialunas sobre el mostrador (imagen ilustrativa)" loading="lazy"></article>
+      <article class="pliego p2"><h3>Prioriza la ganancia</h3><p>Con el costo o el margen de cada sector, elige entre lo que más se vende y lo que más deja. El equilibrio lo decide el súper con un control.</p><img src="img/capturas/inteligencia.jpg" width="900" height="900" alt="Panel de inteligencia con el control entre ventas y ganancia" loading="lazy"></article>
+      <article class="pliego p3"><h3>Aprende solo y pide permiso</h3><p>Muestra más lo que la gente acepta y sigue probando lo nuevo. Propone combos, reactivar productos y qué exhibir: nada cambia sin que el súper lo apruebe.</p><img src="img/gesell/villa-gesell-panoramio-vant-vistas-aereas-5.jpg" width="900" height="900" alt="Vista aérea de Villa Gesell y la costa" loading="lazy"></article>
+      <article class="pliego p4"><h3>La caja la configurás vos</h3><p>Descuento por pagar en efectivo, alias para transferir, teléfono de reclamos y el WhatsApp que recibe los pedidos. Se cambia en un minuto y la tienda lo usa al instante.</p><img src="img/capturas/config-form.jpg" width="900" height="900" alt="Pantalla de configuración del panel" loading="lazy"></article>
+    </div>
+  </section>
+
+  <!-- La lista como hoja impresa -->
+  <section class="lista" aria-labelledby="t-lista">
+    <div class="carta">
+      <h2 id="t-lista">La lista de hoy</h2>
+      <p class="carta-nota">Precios de ejemplo. En el proyecto salen del sistema que el súper ya usa, con sus fotos.</p>
+      <div id="carta"></div>
+      <p class="carta-pie">Todos los días de 8 a 22 h (horario de ejemplo)<br>Av. 3 y Paseo 144, Villa Gesell</p>
+    </div>
+    <div class="lista-lado">
+      <h3>Mejor que una app de delivery</h3>
+      <p>En la Costa venden online Carrefour, Coto Digital y PedidosYa Market. La queja que más se repite: pedidos incompletos y reintegros que tardan.</p>
+      <table>
+        <thead><tr><th scope="col">Cuando…</th><th scope="col">App grande</th><th scope="col">Mercado Wallas</th></tr></thead>
+        <tbody>
+          <tr><td>Está en la playa</td><td>Espera en una ventana amplia</td><td>Elige la hora y lo retira armado, sin fila</td></tr>
+          <tr><td>Llega a Gesell sin nada</td><td>Arma el carrito producto por producto</td><td>"Primer día en Gesell" en un toque</td></tr>
+          <tr><td>Falta un producto</td><td>Llega incompleto, reintegro en días</td><td>Eligió antes: reemplazar, avisar o no</td></tr>
+          <tr><td>Carne o fiambre</td><td>Precio estimado</td><td>Paga lo que pesa</td></tr>
+          <tr><td>Quiere hablar con alguien</td><td>Formulario</td><td>El WhatsApp y el teléfono de reclamos del súper</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Etapas -->
+  <section class="etapas" id="etapas" aria-labelledby="t-etapas">
+    <h2 id="t-etapas">Cómo lo armamos</h2>
+    <ol class="talones">
+      <li><b>Tomar lo que ya tienen</b><p>Nos conectamos al sistema que usan hoy y traemos la lista, los precios y las imágenes. Nada se carga a mano dos veces.</p><span>Resultado: el catálogo al día solo.</span></li>
+      <li><b>Tienda y pedidos por WhatsApp</b><p>La tienda en el celular, el panel de pedidos y la configuración de cobro y contacto.</p><span>Resultado: los primeros pedidos desde la playa.</span></li>
+      <li><b>Retiro sin fila</b><p>Un lugar del local donde esperan los pedidos armados, con su número.</p><span>Resultado: entran, retiran y se van.</span></li>
+      <li><b>Asistente y pantallas</b><p>Sugerencias por ganancia y, si suman una TV, las ofertas en vivo.</p><span>Resultado: más productos por pedido.</span></li>
+    </ol>
+    <p class="etapas-nota">Tiempos y costos van en la propuesta, después de ver su sistema.</p>
+  </section>
+
+  <!-- Respuesta -->
+  <section class="respuesta" aria-labelledby="t-respuesta">
+    <p class="respuesta-texto">Para pasar de la maqueta al local, necesitamos unas pocas respuestas de Mercado Wallas.</p>
+    <div class="tarjeta-resp">
+      <h2 id="t-respuesta">Lo que necesitamos</h2>
+      <ul>
+        <li>Qué sistema usan y cómo exporta la lista, precios e imágenes</li>
+        <li>El número de WhatsApp para pedidos y el de reclamos</li>
+        <li>El alias para transferencias y el descuento en efectivo</li>
+        <li>Dónde esperan los pedidos armados</li>
+        <li>Si hacen envíos, a qué zona y con qué costo</li>
+        <li>El costo o el margen por sector</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<footer class="dorso">
+  <div class="dorso-carta">
+    <div class="dorso-msj">
+      <h2>Nos vemos en Gesell</h2>
+      <p>Maqueta navegable con productos, precios y pedidos de ejemplo. Las fotos de productos son ilustrativas, generadas para este proyecto.</p>
+      <p>Hecho por DG Soluciones IT, tu IT en buenas manos.</p>
+    </div>
+    <div class="dorso-datos">
+      <img class="estampilla" src="img/logo-wallas.png" width="88" height="88" alt="Logo de Mercado Wallas">
+      <a href="https://www.instagram.com/dgsolucionesok/">Instagram @dgsolucionesok</a>
+      <a href="https://www.instagram.com/mercadoowallas/">Mercado Wallas en Instagram</a>
+    </div>
+    <p class="imprenta" id="creditos">Fotos de Villa Gesell vía Wikimedia Commons: Roberto Fiadone (CC BY-SA 4.0), Gonce (CC BY-SA 4.0), VANT Vistas Aéreas (CC BY 3.0). Fuentes: <a href="https://mercado.com.ar/protagonistas/carrefour-expande-su-e-commerce-en-la-costa-atlantica">mercado.com.ar</a>, <a href="https://www.iprofesional.com/economia/420141-verano-2025-donde-queda-supermercado-mas-barato-villa-gesell">iProfesional</a>, <a href="https://tuquejasuma.com/pedidos-ya-pedido-incompleto/">tuquejasuma</a>. 21/12/2026.</p>
+  </div>
+</footer>
+<script src="img/productos/lista.js"></script>
+<script type="module" src="pages/portada/portada.js"></script>
+</body>
+</html>

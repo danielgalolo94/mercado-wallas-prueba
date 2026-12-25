@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mercado Wallas · Carteles con QR (proyecto)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Permanent+Marker&display=swap">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/qr.css">
+</head>
+<body>
+<div class="aviso-demo">PROYECTO · QR de ejemplo: al publicar se cambia por el enlace real de la tienda</div>
+<header class="qr-cab">
+  <div><h1>Los QR, impresos</h1><p>Tres piezas para que la tienda esté donde está la gente: la vidriera, la playa y el alquiler.</p></div>
+  <div class="qr-acc"><button class="btn-tema" id="tema" type="button"></button><button class="btn btn-primario" type="button" onclick="print()">Imprimir</button></div>
+</header>
+<main class="piezas">
+  <figure class="pieza">
+    <article class="cartel-a4" aria-label="Cartel para la vidriera">
+      <img class="c-logo" src="img/logo-wallas.png" alt="Mercado Wallas" width="120" height="120">
+      <h2>Pedí desde<br>la playa.</h2>
+      <p class="c-bajada">Escaneá, elegí a qué hora pasás y lo retirás armado, sin hacer fila.</p>
+      <img class="c-qr" src="img/qr-tienda.svg" alt="Código QR para abrir la tienda de Mercado Wallas" width="330" height="330">
+      <p class="c-horario" id="horarioA4"></p>
+      <p class="c-dir">Av. 3 y Paseo 144 · Villa Gesell</p>
+    </article>
+    <figcaption>Vidriera y cajas · A4 vertical</figcaption>
+  </figure>
+  <figure class="pieza">
+    <article class="cartel-playa" aria-label="Tarjeta para sombrillas y paradores">
+      <p class="cp-mano">¿Te falta algo?</p>
+      <img src="img/qr-tienda.svg" alt="Código QR para abrir la tienda de Mercado Wallas" width="200" height="200">
+      <h2>Pedilo desde la sombrilla</h2>
+      <p>Pasás de vuelta y lo retirás armado.</p>
+      <p class="cp-pie"><img src="img/logo-wallas.png" alt="" width="36" height="36">Mercado Wallas · Av. 3 y Paseo 144</p>
+    </article>
+    <figcaption>Sombrillas y paradores · 10 × 15 cm, plastificada</figcaption>
+  </figure>
+  <figure class="pieza">
+    <article class="cartel-alquiler" aria-label="Tarjeta de bienvenida para alquileres">
+      <h2>Bienvenidos a Gesell</h2>
+      <p>Lo que falta en la casa cuando llegan, en un pedido: agua, café, papel, limpieza.</p>
+      <div class="ca-fila"><img src="img/qr-tienda.svg" alt="Código QR para abrir la tienda de Mercado Wallas" width="150" height="150"><p><b>Primer día en Gesell</b><br>Un toque y está en el pedido. Lo pasan a buscar o se lo llevamos.</p></div>
+      <p class="ca-pie" id="horarioAlq"></p>
+    </article>
+    <figcaption>Para inmobiliarias y dueños de alquileres · 15 × 10 cm</figcaption>
+  </figure>
+</main>
+<p class="pie-dg">Hecho por <b>DG Soluciones IT</b> · proyecto para Mercado Wallas</p>
+<script type="module">
+  import { iniciarTema } from './ui/tema.js';
+  import { textoHorario, HORARIO_WALLAS } from './lib/horario.js';
+  iniciarTema(document.getElementById('tema'));
+  const h = textoHorario(HORARIO_WALLAS);
+  document.getElementById('horarioA4').textContent = h;
+  document.getElementById('horarioAlq').textContent = 'Mercado Wallas · Av. 3 y Paseo 144 · ' + h;
+</script>
+</body>
+</html>

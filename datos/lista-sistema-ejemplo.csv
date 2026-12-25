@@ -1,0 +1,12 @@
+Cod. Barra;Descripción;Rubro;P. Venta;P. Costo;Stock;Imagen
+7790001000011;Leche entera 1 L;LACTEOS;1.590,00;1.400,00;48;
+7790001000028;Yogur bebible frutilla 1 L;LACTEOS;2.600,00;1.980,00;0;
+7790001000035;Manteca 200 g;LACTEOS;3.050,00;2.350,00;20;
+7790001000042;Café molido 500 g;ALMACEN;8.900,00;5.870,00;15;
+7790001000059;Yerba mate 1 kg;ALMACEN;4.350,00;3.570,00;30;
+7790001000066;Agua sin gas 2 L;BEBIDAS;1.390,00;910,00;120;
+7790001000073;Cerveza rubia lata 473 ml;BEBIDAS;1.650,00;1.160,00;0;
+7790001000080;Hielo 2 kg;BEBIDAS;1.500,00;1.050,00;40;
+7791234500010;Protector solar FPS 50 200 ml;PERFUMERIA;14.500,00;9.800,00;24;img/productos/solar.webp
+7791234500027;Repelente de mosquitos 200 ml;PERFUMERIA;7.800,00;4.900,00;18;img/productos/repelente.webp
+7791234500034;Agua saborizada pomelo 1,5 L;BEBIDAS;1.900,00;1.250,00;60;img/productos/saborizada.webp

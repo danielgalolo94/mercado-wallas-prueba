@@ -1,0 +1,2 @@
+// Lo genera tools/procesar_fotos.py
+globalThis.FOTOS_PRODUCTOS = ["leche", "yogur", "manteca", "queso", "dulce", "huevos", "cafe", "te", "azucar", "yerba", "cereal", "fideos", "salsa", "arroz", "aceite", "rallado", "galletitas", "mermelada", "pan", "lactal", "medialunas", "asado", "chorizo", "picada", "pollo", "carbon", "tomate", "lechuga", "papa", "cebolla", "banana", "limon", "gaseosa", "agua", "vino", "cerveza", "hielo", "detergente", "lavandina", "esponja", "rollo", "jabonropa", "papel", "shampoo", "pasta", "solar", "repelente", "saborizada"];
