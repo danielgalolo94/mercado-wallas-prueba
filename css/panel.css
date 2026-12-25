@@ -302,3 +302,8 @@ a.btn{color:inherit;text-decoration:none;display:inline-flex;align-items:center}
 .ticket .tk-total td{border-top:2px solid #111;font-size:18px;font-weight:800;padding-top:6px}
 .tk-nota{font-size:12px;text-align:center}
 @media print{body>*:not(#dlgTicket){display:none!important}#dlgTicket{position:static;width:72mm;padding:0;border:0}#dlgTicket form{display:none}.ticket{padding:0}@page{margin:4mm}}
+
+#pesos,.peso-total,.dlg-panel .error{flex:1 0 100%;margin:0}
+#pesos{display:grid;gap:12px}
+#pesos small{display:block;opacity:.75}
+.peso-total{font-size:20px;font-weight:800}

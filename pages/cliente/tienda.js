@@ -6,7 +6,7 @@ import { CATEGORIAS, KITS } from '../../lib/demo-datos.js';
 import { visibles, ofertas } from '../../lib/catalogo.js';
 import { cobro } from '../../lib/config.js';
 import { franjasDelDia, tomaPedidos, HORARIO_WALLAS } from '../../lib/horario.js';
-import { totales, pesos, precioFinal, mensajePedido, mensajeListo, faltaParaEnviar, linkWhatsApp, franjasRetiro, agregarKit } from '../../lib/pedido.js';
+import { totales, pesos, precioFinal, mensajePedido, mensajeListo, faltaParaEnviar, linkWhatsApp, franjasRetiro, agregarKit, siguiente, hayPeso, ticketPedido, AVISO_PESO } from '../../lib/pedido.js';
 import { NUBE } from '../../ui/modo.js';
 import { enviarPedido } from '../../ui/nube.js';
 import { tarjeta, control } from './tarjeta.js';
@@ -28,7 +28,8 @@ const guardarCarrito = () => localStorage.setItem('wallace-carrito', JSON.string
 function sumar(id, delta) {
   const antes = cantDe(id);
   const l = carrito.find(x => x.id === id);
-  if (l) l.cant += delta; else if (delta > 0) carrito.push({ id, cant: delta });
+  const cant = siguiente(mapa[id], antes, delta);
+  if (l) l.cant = cant; else if (cant > 0) carrito.push({ id, cant });
   carrito = carrito.filter(x => x.cant > 0);
   guardarCarrito();
   pintar();
@@ -67,17 +68,18 @@ function pintarCarrito() {
   $('#lineas').innerHTML = carrito.length ? carrito.map(l => {
     const p = mapa[l.id];
     if (!p) return '';
-    return `<div class="linea">${foto(p, 'em')}<div class="info"><b>${esc(p.nombre)}</b>${p.activo ? pesos(precioFinal(p) * l.cant) : '<span class="tag-oferta">Sin stock hoy</span>'}</div>${control(p, l.cant)}</div>`;
+    return `<div class="linea">${foto(p, 'em')}<div class="info"><b>${esc(p.nombre)}</b>${p.activo ? (p.porKg ? 'aprox. ' : '') + pesos(precioFinal(p) * l.cant) : '<span class="tag-oferta">Sin stock hoy</span>'}</div>${control(p, l.cant)}</div>`;
   }).join('') : '<p class="muted vacio">Todavía no agregaste nada. Mirá las ofertas 👆</p>';
   const cfg = leer().config;
+  const estimado = hayPeso(lineasValidas(), mapa);
   const c = cobro(t.total, datosForm().pago, cfg.descuentoEfectivo);
-  $('#total').innerHTML = `<span>Total${t.ahorro > 0 ? `<small>Ahorrás ${pesos(t.ahorro)} en ofertas</small>` : ''}${c.descuento ? `<small>Pagando en efectivo: −${pesos(c.descuento)} (${cfg.descuentoEfectivo} %)</small>` : ''}</span><span>${pesos(c.total)}</span>`;
+  $('#total').innerHTML = `<span>${estimado ? 'Total estimado' : 'Total'}${estimado ? `<small class="por-peso">${AVISO_PESO}</small>` : ''}${t.ahorro > 0 ? `<small>Ahorrás ${pesos(t.ahorro)} en ofertas</small>` : ''}${c.descuento ? `<small>Pagando en efectivo: −${pesos(c.descuento)} (${cfg.descuentoEfectivo} %)</small>` : ''}</span><span>${estimado ? '≈ ' : ''}${pesos(c.total)}</span>`;
   const ol = carrito.length ? olvidos(carrito.map(x => x.id), mapa) : [];
   $('#olvido').hidden = !ol.length;
   $('#olvidoLista').innerHTML = ol.map(s => miniTarjeta(s, mapa[s.id])).join('');
   $('#abrirCarrito').hidden = !carrito.length;
   $('#barraCant').textContent = t.unidades;
-  $('#barraTotal').textContent = pesos(t.total);
+  $('#barraTotal').textContent = (estimado ? '≈ ' : '') + pesos(t.total);
   actualizarEnvio();
 }
 
@@ -93,7 +95,7 @@ function actualizarEnvio() {
   const cfg = leer().config;
   btn.href = falta.length || !toma.abierto ? '#' : linkWhatsApp(cfg.whatsapp || WA_COMERCIO, mensajePedido({ ...d, numero: NUBE ? undefined : leer().proximo }, mapa, cfg));
   $('#aliasInfo').hidden = d.pago !== 'transferencia' || !cfg.alias;
-  $('#aliasInfo').textContent = cfg.alias ? `Alias para transferir: ${cfg.alias}${cfg.titular ? ' · ' + cfg.titular : ''}. Lo vas a tener también en el mensaje.` : '';
+  $('#aliasInfo').textContent = cfg.alias ? `Alias para transferir: ${cfg.alias}${cfg.titular ? ' · ' + cfg.titular : ''}. ${hayPeso(d.lineas, mapa) ? 'Transferí cuando te confirmemos el total final.' : 'Lo vas a tener también en el mensaje.'}` : '';
   $('#falta').textContent = !toma.abierto ? '' : falta.length ? 'Para enviar falta: ' + falta.map(x => NOMBRES_FALTA[x]).join(', ') + '.' : 'Se abre WhatsApp con el pedido armado: sólo tocás enviar.';
 }
 
@@ -159,7 +161,7 @@ $('#enviar').addEventListener('click', ev => {
   if (!pedidosAhora().abierto || faltaParaEnviar(d).length) { ev.preventDefault(); return; }
   if (NUBE) { ev.preventDefault(); enviarALaNube(d); return; }
   let numero;
-  cambiar(e => { numero = e.proximo++; e.pedidos.unshift({ ...d, numero, estado: 'nuevo', hora: ahora() }); });
+  cambiar(e => { numero = e.proximo++; e.pedidos.unshift({ ...d, ticket: ticketPedido(d, mapa, e.config.descuentoEfectivo), numero, estado: 'nuevo', hora: ahora() }); });
   confirmado(d, numero);
   // En el mockup no hace falta abrir WhatsApp de verdad.
   if (new URLSearchParams(location.search).has('sinwa')) ev.preventDefault();

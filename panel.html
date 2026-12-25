@@ -209,6 +209,7 @@
 </div>
 <script src="img/productos/lista.js"></script>
 <dialog id="dlgTicket" class="dlg-panel"><div id="ticket" class="ticket"></div><form method="dialog"><button class="btn btn-primario" type="button" id="tkImprimir">Imprimir</button><button class="btn">Cerrar</button></form></dialog>
+<dialog id="dlgPeso" class="dlg-panel" aria-labelledby="pesoTitulo"><h2 id="pesoTitulo"></h2><form method="dialog" id="formPeso"><div id="pesos"></div><p id="pesoTotal" class="peso-total" aria-live="polite"></p><p id="pesoError" class="error" role="alert"></p><button class="btn btn-primario">Guardar peso</button><button class="btn" type="button" onclick="this.closest('dialog').close()">Cancelar</button></form></dialog>
 <dialog id="dlgPago" class="dlg-panel" aria-labelledby="pagoTitulo"><h2 id="pagoTitulo"></h2><form method="dialog" id="formPago"><label>Número de comprobante (si hay)<input id="comprobante" maxlength="40" autocomplete="off"></label><button class="btn btn-primario">Registrar pago</button><button class="btn" type="button" onclick="this.closest('dialog').close()">Cancelar</button></form></dialog>
 <script type="module" src="pages/panel/panel.js"></script>
 </body>
